@@ -1,20 +1,23 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-bs-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aplikasi RKAS - SD Negeri 001 Maju Jaya</title>
+<title>Aplikasi RKAS</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 <style>
 :root{--navy:#0b2a5b;--blue:#1a73e8}
 body{background:#f3f6fb;color:#1b2a41}
 .app{display:flex;min-height:100vh}
-.sb{width:250px;background:linear-gradient(180deg,#0b2a5b,#0f3a7d);color:#dbe6ff;flex-shrink:0;transition:margin .25s}
-.sb.off{margin-left:-250px}
-.sb a{display:flex;gap:10px;align-items:center;padding:12px 20px;color:#dbe6ff;text-decoration:none;font-weight:600;cursor:pointer}
+.sb{width:260px;background:linear-gradient(180deg,#0b2a5b,#0f3a7d);color:#dbe6ff;flex-shrink:0;transition:margin .25s;height:100vh;overflow-y:auto;position:sticky;top:0}
+.sb.off{margin-left:-260px}
+.sb a{display:flex;gap:10px;align-items:center;padding:11px 20px;color:#dbe6ff;text-decoration:none;font-weight:600;cursor:pointer}
 .sb a:hover{background:rgba(255,255,255,.1)}.sb a.on{background:var(--blue);color:#fff}
-.sb .brand{text-align:center;padding:22px 10px}.sb .logo{width:60px;height:60px;border-radius:50%;background:#fff;color:var(--navy);font-size:1.9rem;display:inline-flex;align-items:center;justify-content:center}
+.sb .g{justify-content:space-between}.sb .g i.ch{transition:transform .2s;font-size:.8rem}.sb .g.open i.ch{transform:rotate(180deg)}
+.sb .sub{display:none;padding-bottom:6px}.sb .sub.open{display:block}.sb .sub a{padding:6px 20px 6px 50px;font-size:.86rem;font-weight:500}
+.sb .brand{text-align:center;padding:20px 10px}.sb .logo{width:60px;height:60px;border-radius:50%;background:#fff;color:var(--navy);font-size:1.9rem;display:inline-flex;align-items:center;justify-content:center;overflow:hidden}
+.logo img,.lg{max-width:100%;max-height:100%}
 .main{flex:1;min-width:0}
 .top{background:#fff;border-bottom:1px solid #e3e8f0;padding:10px 22px;display:flex;align-items:center;gap:14px}
 .cx{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(16,40,90,.07);padding:18px}
@@ -28,7 +31,9 @@ body{background:#f3f6fb;color:#1b2a41}
 .q i{display:block;font-size:1.7rem}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
 #login{position:fixed;inset:0;background:linear-gradient(135deg,#0b2a5b,#1a73e8);display:flex;align-items:center;justify-content:center;z-index:99;padding:16px}
-@media(max-width:900px){.sb{position:fixed;height:100%;z-index:50;margin-left:-250px}.sb.on2{margin-left:0}.hero i{display:none}}
+[data-bs-theme=dark] body{background:#0e1626;color:#e6ecf7}[data-bs-theme=dark] .cx,[data-bs-theme=dark] .top,[data-bs-theme=dark] footer{background:#16213a!important;color:#e6ecf7}
+@media print{.sb,.top,footer,.btn,#q{display:none!important}.main{margin:0}.cx{box-shadow:none}}
+@media(max-width:900px){.sb{position:fixed;z-index:50;margin-left:-260px}.sb.on2{margin-left:0}.hero i{display:none}}
 </style>
 </head>
 <body>
@@ -36,20 +41,17 @@ body{background:#f3f6fb;color:#1b2a41}
   <form class="card border-0 shadow-lg p-4" style="max-width:380px;width:100%;border-radius:16px" id="lf">
     <div class="text-center mb-3"><span class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center" style="width:60px;height:60px;font-size:1.9rem"><i class="bi bi-mortarboard-fill"></i></span>
     <h4 class="fw-bold mt-2 mb-0">Aplikasi RKAS</h4><small class="text-muted">Rencana Kegiatan dan Anggaran Sekolah</small></div>
-    <label class="form-label">Username</label><input class="form-control mb-3" id="u" value="admin" autocomplete="username">
-    <label class="form-label">Password</label><input class="form-control mb-2" id="pw" type="password" value="password" autocomplete="current-password">
+    <label class="form-label">Username</label><input class="form-control mb-3" id="u" value="admin">
+    <label class="form-label">Password</label><input class="form-control mb-2" id="pw" type="password" value="password">
     <div class="text-danger small mb-2" id="le"></div>
     <button class="btn btn-primary w-100">Masuk</button>
     <p class="small text-muted mt-3 mb-0">Versi demo statis: data tersimpan di browser ini saja. Login <b>admin / password</b> hanya formalitas, bukan pengamanan.</p>
   </form>
 </div>
-
 <div class="app">
   <aside class="sb" id="sb">
-    <div class="brand"><span class="logo"><i class="bi bi-mortarboard-fill"></i></span><h5 class="fw-bold text-white mt-2 mb-0">RKAS</h5><small>Rencana Kegiatan dan<br>Anggaran Sekolah</small></div>
-    <a data-v="dashboard"><i class="bi bi-house-door-fill"></i>Dashboard</a>
-    <a data-v="kegiatan"><i class="bi bi-journal-text"></i>Kegiatan &amp; Anggaran</a>
-    <a data-v="realisasi"><i class="bi bi-cash-coin"></i>Realisasi</a>
+    <div class="brand"><span class="logo" id="lg"><i class="bi bi-mortarboard-fill"></i></span><h5 class="fw-bold text-white mt-2 mb-0">RKAS</h5><small>Rencana Kegiatan dan<br>Anggaran Sekolah</small></div>
+    <div id="nav"></div>
     <hr class="border-light opacity-25 mx-3">
     <a id="reset"><i class="bi bi-arrow-counterclockwise"></i>Reset Data Demo</a>
     <a id="out"><i class="bi bi-box-arrow-left"></i>Keluar</a>
@@ -57,17 +59,16 @@ body{background:#f3f6fb;color:#1b2a41}
   <div class="main">
     <header class="top">
       <button class="btn btn-link text-reset fs-3 p-0" id="tg"><i class="bi bi-list"></i></button>
-      <div class="me-auto lh-sm"><strong class="fs-5">Aplikasi RKAS</strong><br><small class="text-muted">Rencana Kegiatan dan Anggaran Sekolah</small></div>
-      <span class="d-none d-md-inline fw-semibold"><i class="bi bi-bank2 text-primary fs-4 me-2"></i>SD Negeri 001 Maju Jaya</span>
+      <div class="me-auto lh-sm"><strong class="fs-5" id="an">Aplikasi RKAS</strong><br><small class="text-muted">Rencana Kegiatan dan Anggaran Sekolah</small></div>
+      <span class="d-none d-md-inline fw-semibold"><i class="bi bi-bank2 text-primary fs-4 me-2"></i><span id="sn"></span></span>
       <span class="badge text-bg-primary">admin</span>
     </header>
     <main class="p-3 p-md-4" id="view"></main>
-    <footer class="px-4 py-3 small text-muted border-top bg-white">&copy; 2025 Aplikasi RKAS (demo statis). Bukan aplikasi resmi pemerintah.</footer>
+    <footer class="px-4 py-3 small text-muted border-top bg-white">Aplikasi RKAS (demo statis). Bukan aplikasi resmi pemerintah dan tidak terhubung ke ARKAS/Dapodik.</footer>
   </div>
 </div>
-
 <div class="modal fade" id="md"><div class="modal-dialog"><form class="modal-content" id="mf">
-  <div class="modal-header"><h5 class="modal-title" id="mt">Kegiatan</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-header"><h5 class="modal-title" id="mt"></h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
   <div class="modal-body" id="mb"></div>
   <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button><button class="btn btn-primary">Simpan</button></div>
 </form></div></div>
@@ -75,126 +76,323 @@ body{background:#f3f6fb;color:#1b2a41}
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 <script>
-const KEY='rkas-demo-v1', $=s=>document.querySelector(s);
+const KEY='rkas-v2',$=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rp=n=>'Rp '+Math.round(n).toLocaleString('id-ID');
 const pc=n=>n.toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';
-const tgl=d=>new Date(d+'T00:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'});
-const SRC=['BOS Reguler','BOS Kinerja','BOSDA'];
+const tgl=d=>d?new Date(d+'T00:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}):'-';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const today=()=>new Date().toISOString().slice(0,10);
+const SRC=[],ROLES=['Administrator','Kepala Sekolah','Bendahara','Operator','Tim Perencana','Auditor'];
 
 function seed(){
+  const PRG=['Sarana dan Prasarana','Peningkatan Mutu Pembelajaran','Pengembangan Pendidik','Kesiswaan dan Ekstrakurikuler'];
+  const REK=[['5.1.02.01','Belanja Barang'],['5.1.02.02','Belanja Jasa'],['5.2.02.01','Belanja Modal Peralatan'],['5.2.03.01','Belanja Modal Gedung dan Bangunan'],['5.1.02.04','Belanja Perjalanan Dinas']];
+  const S=[['BOS-R','BOS Reguler'],['BOS-K','BOS Kinerja'],['BOSDA','BOSDA']];
   const base=[['Pembelian Alat Peraga',25e6,'2025-04-15'],['Perbaikan Ruang Kelas',40e6,'2025-04-10'],['Pelatihan Guru',15e6,'2025-04-05'],['Pengadaan Buku',30e6,'2025-04-01']];
   const nm=['Pengadaan Meja dan Kursi','Perawatan Perpustakaan','Lomba Akademik','Kegiatan Pramuka','Pemeliharaan Sanitasi','Pengadaan Komputer Kelas','Workshop Kurikulum','Asesmen Kompetensi','Kegiatan Olahraga','Peringatan Hari Besar','Pengadaan ATK','Langganan Daya dan Jasa','Pemeliharaan Taman','Bimbingan Belajar','Seni dan Budaya','Kunjungan Edukatif','Pengadaan Alat Kebersihan','Perawatan Alat Olahraga','Kegiatan UKS','Penerimaan Peserta Didik Baru'];
   nm.forEach((n,i)=>base.push([n,i<10?10e6:10.25e6,`2025-0${3-Math.floor(i/10)}-${String(25-i%10).padStart(2,'0')}`]));
-  const acts=base.map((b,i)=>({id:i+1,name:b[0],date:b[2],volume:5,unit:'paket',price:b[1]/5,src:SRC[i%3]}));
-  const rl=[[2,40e6],[4,30e6],[1,10e6],[5,8.75e6],[6,10e6]];
-  const trx=rl.map((r,i)=>({id:i+1,act:r[0],date:`2025-04-${String(2+i*3).padStart(2,'0')}`,amount:r[1],desc:'Pembayaran '+acts[r[0]-1].name}));
-  return {acts,trx,nid:{a:25,t:6}};
+  const acts=base.map((b,i)=>({id:i+1,name:b[0],date:b[2],volume:5,unit:'paket',price:b[1]/5,src:S[i%3][1],prog:PRG[i%4],rek:REK[i%5][1]}));
+  const trx=[[2,40e6],[4,30e6],[1,10e6],[5,8.75e6],[6,10e6]].map((r,i)=>({id:i+1,act:r[0],date:`2025-04-${String(2+i*3).padStart(2,'0')}`,amount:r[1],desc:'Pembayaran '+acts[r[0]-1].name,via:i%2?'Bank':'Tunai'}));
+  const sumSrc=n=>acts.filter(a=>a.src===n).reduce((x,a)=>x+a.volume*a.price,0);
+  return{acts,trx,nid:{a:25,t:6},logo:'',
+   sch:{name:'SD Negeri 001 Maju Jaya',npsn:'10000001',alamat:'Jl. Pendidikan No. 1, Kota Contoh',telp:'021-0000000',kepsek:'Drs. Ahmad Santoso, M.Pd.',nipk:'196801011990011001',bend:'Siti Rahmawati, S.Pd.',nipb:'198505052010012002'},
+   set:{app:'Aplikasi RKAS',dark:false,ambang:90,notifPajak:true,kop:['','','']},
+   rkas:{status:'Disahkan',log:[{t:'2025-01-10 09:00',u:'admin',st:'Disahkan',cat:'Data demo'}]},
+   c:{program:PRG.map((n,i)=>({id:uid(),kode:'PRG-0'+(i+1),nama:n})),
+    subkegiatan:[],rkjm:[{id:uid(),periode:'2025-2028',sasaran:'Meningkatkan mutu pembelajaran dan sarana belajar',strategi:'Penganggaran berbasis kebutuhan dan prioritas'}],rkt:[{id:uid(),tahun:2025,program:PRG[0],target:'Seluruh ruang kelas layak pakai'}],target:[],
+    shs:[{id:uid(),uraian:'Buku teks pelajaran',satuan:'eksemplar',harga:75000},{id:uid(),uraian:'Alat peraga IPA',satuan:'paket',harga:2500000}],
+    vendor:[{id:uid(),nama:'CV Maju Bersama',npwp:'01.234.567.8-901.000',alamat:'Jl. Merdeka 10',telp:'021-111111'},{id:uid(),nama:'Toko Buku Cerdas',npwp:'',alamat:'Jl. Pelajar 5',telp:'021-222222'}],
+    penerimaan:S.map(s=>({id:uid(),tanggal:'2025-01-10',sumber:s[1],uraian:'Penyaluran dana '+s[1],jumlah:sumSrc(s[1]),via:'Bank'})),
+    pajak:[{id:uid(),tanggal:'2025-04-12',jenis:'PPN',uraian:'PPN pembelian buku',dasar:30e6,tarif:11,nilai:3.3e6,status:'Belum Disetor'}],
+    bukti:[],pembelian:[],revisi:[],pergeseran:[],rekon:[],dok:{},
+    sumber:S.map(s=>({id:uid(),kode:s[0],nama:s[1]})),rekening:REK.map(r=>({id:uid(),kode:r[0],nama:r[1]})),
+    pegawai:[{id:uid(),nip:'196801011990011001',nama:'Drs. Ahmad Santoso, M.Pd.',jabatan:'Kepala Sekolah'},{id:uid(),nip:'198505052010012002',nama:'Siti Rahmawati, S.Pd.',jabatan:'Bendahara BOS'}],
+    tahun:[{id:uid(),tahun:2025,aktif:'Ya'}],
+    user:[['admin','Administrator','Administrator'],['kepsek','Drs. Ahmad Santoso, M.Pd.','Kepala Sekolah'],['bendahara','Siti Rahmawati, S.Pd.','Bendahara'],['operator','Budi Operator','Operator'],['perencana','Dewi Perencana, S.Pd.','Tim Perencana'],['auditor','Rudi Auditor','Auditor']].map(u=>({id:uid(),username:u[0],nama:u[1],peran:u[2],status:'Aktif'})),
+    login:[],audit:[]}};
 }
-let DB; try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+let DB;try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 DB=DB||seed();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){alert('Penyimpanan browser penuh/ditolak.')}};
+const refSrc=()=>{SRC.length=0;DB.c.sumber.forEach(x=>SRC.push(x.nama))};refSrc();
+const audit=(a,d)=>{DB.c.audit.unshift({t:new Date().toLocaleString('id-ID'),u:'admin',a,d});DB.c.audit.length=Math.min(DB.c.audit.length,300)};
+const thn=()=>(DB.c.tahun.find(t=>t.aktif==='Ya')||{tahun:'-'}).tahun;
 const budget=a=>a.volume*a.price;
 const realOf=id=>DB.trx.filter(t=>t.act===id).reduce((s,t)=>s+t.amount,0);
 const status=a=>{const r=realOf(a.id),b=budget(a);return r>=b&&b>0?['Terealisasi','success']:r>0?['Dalam Proses','primary']:['Direncanakan','warning']};
+const sum=(a,f)=>a.reduce((x,y)=>x+f(y),0);
+const sorted=()=>[...DB.acts].sort((a,b)=>a.date.localeCompare(b.date));
+const actName=id=>DB.acts.find(a=>a.id==id)?.name||'-';
 let chart;
 
+/* ---------- komponen umum ---------- */
+const fmtN=(c,v)=>typeof v==='number'?(c===1?rp(v):v.toLocaleString('id-ID')):esc(v);
+const rep=(title,head,rows,foot,extra)=>{const k=DB.set.kop,s=DB.sch;
+ $('#view').innerHTML=`<div class="cx"><div class="d-flex justify-content-between mb-3"><h5 class="fw-bold mb-0">${esc(title)}</h5><button class="btn btn-outline-primary btn-sm" onclick="window.print()"><i class="bi bi-printer"></i> Cetak</button></div>
+ <div class="text-center mb-3">${DB.logo?`<img class="lg" src="${DB.logo}" style="height:56px"><br>`:''}<b>${esc(k[0]||s.name.toUpperCase())}</b><br><small>${esc(k[1]||s.alamat)}<br>${esc(k[2]||('NPSN '+s.npsn+' · Tahun Anggaran '+thn()))}</small></div>
+ ${extra||''}<div class="table-responsive"><table class="table table-sm table-bordered align-middle"><thead class="table-light"><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td class="${typeof c==='number'?'text-end':''}">${fmtN(1,c)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${head.length}" class="text-center text-muted py-3">Tidak ada data.</td></tr>`}</tbody>${foot?`<tfoot class="fw-bold table-light"><tr>${foot.map(c=>`<td class="${typeof c==='number'?'text-end':''}">${fmtN(1,c)}</td>`).join('')}</tr></tfoot>`:''}</table></div>
+ <div class="row text-center mt-4"><div class="col-6">Kepala Sekolah<br><br><br><b>${esc(s.kepsek)}</b><br><small>NIP ${esc(s.nipk)}</small></div><div class="col-6">Bendahara<br><br><br><b>${esc(s.bend)}</b><br><small>NIP ${esc(s.nipb)}</small></div></div><p class="text-end small text-muted mt-3 mb-0">Dicetak: ${tgl(today())}</p></div>`};
+const txt=(t,h)=>{$('#view').innerHTML=`<div class="cx"><h5 class="fw-bold">${esc(t)}</h5>${h}</div>`};
+const dl=(name,data,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click()};
+const modal=()=>bootstrap.Modal.getOrCreateInstance('#md');
+const opt=(o,v)=>o.map(x=>{const [a,b]=Array.isArray(x)?x:[x,x];return`<option value="${esc(a)}" ${a==v?'selected':''}>${esc(b)}</option>`}).join('');
+const norm=o=>o.map(x=>Array.isArray(x)?x:[x,x]);
+
+/* ---------- mesin CRUD generik ---------- */
+const OA=()=>DB.acts.map(a=>[a.id,a.name]), OS=()=>SRC, OV=()=>DB.c.vendor.map(v=>v.nama);
+const CFG={
+ rkjm:['Rencana Kerja Sekolah (RKJM)',[['periode','Periode','text'],['sasaran','Sasaran','textarea'],['strategi','Strategi','textarea']]],
+ rkt:['Rencana Kerja Tahunan (RKT)',[['tahun','Tahun','number'],['program','Program','select',()=>DB.c.program.map(p=>p.nama)],['target','Target','textarea']]],
+ program:['Program Sekolah',[['kode','Kode','text'],['nama','Nama Program','text']]],
+ subkegiatan:['Sub Kegiatan',[['kegiatan','Kegiatan','select',OA],['kode','Kode','text'],['nama','Nama Sub Kegiatan','text']]],
+ target:['Target dan Indikator',[['kegiatan','Kegiatan','select',OA],['indikator','Indikator','text'],['target','Target','number'],['satuan','Satuan','text']]],
+ shs:['Standar Harga Satuan',[['uraian','Uraian','text'],['satuan','Satuan','text'],['harga','Harga Satuan','number','','m']]],
+ vendor:['Pengelolaan Vendor',[['nama','Nama Vendor','text'],['npwp','NPWP','text','','o'],['alamat','Alamat','text','','o'],['telp','Telepon','text','','o']]],
+ penerimaan:['Data Penerimaan',[['tanggal','Tanggal','date'],['sumber','Sumber Dana','select',OS],['uraian','Uraian','text'],['jumlah','Jumlah','number','','m'],['via','Disimpan di','select',()=>['Bank','Tunai']]]],
+ pajak:['Pengelolaan Pajak',[['tanggal','Tanggal','date'],['jenis','Jenis','select',()=>['PPN','PPh 21','PPh 22','PPh 23']],['uraian','Uraian','text'],['dasar','Dasar Pengenaan','number','','m'],['tarif','Tarif (%)','number'],['nilai','Pajak','calc','','m'],['status','Status','select',()=>['Belum Disetor','Sudah Disetor']]],
+  {pre:r=>{r.nilai=Math.round(r.dasar*r.tarif/100)}}],
+ bukti:['Bukti Pengeluaran',[['tanggal','Tanggal','date'],['nomor','Nomor Bukti','text'],['trx','Transaksi','select',()=>DB.trx.map(t=>[t.id,t.desc+' ('+rp(t.amount)+')'])],['ket','Keterangan','text','','o']]],
+ pembelian:['Pengelolaan Pembelian',[['tanggal','Tanggal','date'],['vendor','Vendor','select',OV],['barang','Barang/Jasa','text'],['volume','Volume','number'],['harga','Harga Satuan','number','','m'],['total','Total','calc','','m']],
+  {pre:r=>{r.total=r.volume*r.harga}}],
+ rekon:['Rekonsiliasi Kas Bank',[['tanggal','Tanggal','date'],['bank','Saldo Rekening Koran','number','','m'],['buku','Saldo Buku Bank','calc','','m'],['selisih','Selisih','calc','','m']],
+  {pre:r=>{r.buku=(l=>l.length?l[l.length-1][4]:0)(ledger('Bank'));r.selisih=r.bank-r.buku}}],
+ rekening:['Kode Rekening Belanja',[['kode','Kode','text'],['nama','Nama Rekening','text']]],
+ sumber:['Sumber Dana',[['kode','Kode','text'],['nama','Nama Sumber Dana','text']],{post:refSrc}],
+ pegawai:['Data Pegawai',[['nip','NIP','text','','o'],['nama','Nama','text'],['jabatan','Jabatan','text']]],
+ tahun:['Tahun Anggaran',[['tahun','Tahun','number'],['aktif','Aktif','select',()=>['Ya','Tidak']]],{pre:r=>{if(r.aktif==='Ya')DB.c.tahun.forEach(t=>t.aktif='Tidak')}}],
+ user:['Data Pengguna',[['username','Username','text'],['nama','Nama','text'],['peran','Peran','select',()=>ROLES],['status','Status','select',()=>['Aktif','Nonaktif']]]]
+};
+function crud(name,filter,title){
+ const [ttl,F,o={}]=CFG[name],L=()=>DB.c[name];
+ const show=(f,v)=>f[2]==='date'?tgl(v):f[2]==='select'?esc((norm(f[3]()).find(x=>x[0]==v)||[0,v])[1]):(f[4]==='m'&&v!==''&&v!=null)?rp(+v):esc(v);
+ $('#view').innerHTML=`<div class="cx"><div class="d-flex flex-wrap gap-2 justify-content-between mb-3"><h5 class="fw-bold mb-0">${esc(title||ttl)}</h5><div class="d-flex gap-2"><input class="form-control form-control-sm" id="q" placeholder="Cari..."><button class="btn btn-primary btn-sm text-nowrap" id="add"><i class="bi bi-plus-lg"></i> Tambah</button></div></div><div class="table-responsive"><table class="table table-hover align-middle"><thead><tr>${F.map(f=>`<th>${f[1]}</th>`).join('')}<th></th></tr></thead><tbody id="tb"></tbody></table></div></div>`;
+ const draw=()=>{const k=$('#q').value.toLowerCase();const r=L().filter(x=>(!filter||filter(x))&&JSON.stringify(x).toLowerCase().includes(k));
+  $('#tb').innerHTML=r.map(x=>`<tr>${F.map(f=>`<td class="${f[4]==='m'?'text-end':''}">${show(f,x[f[0]])}</td>`).join('')}<td class="text-nowrap"><button class="btn btn-sm btn-outline-primary" data-e="${x.id}"><i class="bi bi-pencil"></i></button> <button class="btn btn-sm btn-outline-danger" data-d="${x.id}"><i class="bi bi-trash"></i></button></td></tr>`).join('')||`<tr><td colspan="${F.length+1}" class="text-center text-muted py-4">Belum ada data.</td></tr>`};
+ const form=x=>{const n=!x;x=x||{};$('#mt').textContent=(n?'Tambah ':'Ubah ')+ttl;
+  $('#mb').innerHTML=F.filter(f=>f[2]!=='calc').map((f,i)=>`<div class="mb-2"><label class="form-label">${f[1]}</label>${f[2]==='select'?`<select class="form-select" data-k="${f[0]}">${opt(norm(f[3]()),x[f[0]])}</select>`:f[2]==='textarea'?`<textarea class="form-control" rows="2" data-k="${f[0]}" required>${esc(x[f[0]])}</textarea>`:`<input class="form-control" type="${f[2]}" ${f[2]==='number'?'min="0" step="any"':''} ${f[5]==='o'||f[4]==='o'?'':'required'} data-k="${f[0]}" value="${esc(x[f[0]]??(f[2]==='date'?today():''))}">`}</div>`).join('');
+  modal().show();
+  $('#mf').onsubmit=e=>{e.preventDefault();const r=n?{id:uid()}:{...x};
+   document.querySelectorAll('#mb [data-k]').forEach(el=>{const f=F.find(f=>f[0]===el.dataset.k);r[f[0]]=f[2]==='number'?+el.value:el.value});
+   o.pre&&o.pre(r);if(n)L().push(r);else Object.assign(x,r);audit(n?'Tambah':'Ubah',ttl);save();o.post&&o.post();modal().hide();draw()}};
+ draw();$('#q').oninput=draw;$('#add').onclick=()=>form();
+ $('#tb').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.e)form(L().find(x=>x.id==b.dataset.e));
+  if(b.dataset.d&&confirm('Hapus data ini?')){DB.c[name]=L().filter(x=>x.id!=b.dataset.d);audit('Hapus',ttl);save();o.post&&o.post();draw()}}}
+
+function ledger(via){let s=0;return[...DB.c.penerimaan.filter(p=>(p.via||'Bank')===via).map(p=>({d:p.tanggal,u:p.uraian,m:+p.jumlah,k:0})),...DB.trx.filter(t=>(t.via||'Tunai')===via).map(t=>({d:t.date,u:t.desc,m:0,k:t.amount}))].sort((a,b)=>a.d.localeCompare(b.d)).map(x=>{s+=x.m-x.k;return[tgl(x.d),x.u,x.m,x.k,s]})}
+const alerts=()=>{const a=[];DB.acts.forEach(x=>{const b=budget(x),p=b?realOf(x.id)/b*100:0;if(p>=DB.set.ambang)a.push(['danger',`${x.name}: realisasi ${pc(p)} dari pagu`])});
+ const pj=DB.c.pajak.filter(p=>p.status==='Belum Disetor').length;if(DB.set.notifPajak&&pj)a.push(['warning',`${pj} pajak belum disetor`]);
+ if(DB.rkas.status!=='Disahkan')a.push(['warning','RKAS belum disahkan (status: '+DB.rkas.status+')']);return a};
+
+/* ---------- tampilan ---------- */
 const V={
 dashboard(){
-  const tot=DB.acts.reduce((s,a)=>s+budget(a),0), re=DB.trx.reduce((s,t)=>s+t.amount,0), sisa=tot-re, p=tot?re/tot*100:0;
+  const tot=sum(DB.acts,budget),re=sum(DB.trx,t=>t.amount),sisa=tot-re,p=tot?re/tot*100:0;
   const rec=[...DB.acts].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4);
-  const src=SRC.map(s=>DB.acts.filter(a=>a.src===s).reduce((x,a)=>x+budget(a),0));
+  const src=SRC.map(s=>sum(DB.acts.filter(a=>a.src===s),budget)),al=alerts();
   $('#view').innerHTML=`
-  <div class="hero mb-4"><div><h2 class="fw-bold">Selamat Datang di Aplikasi RKAS</h2><p class="mb-0 fs-5">Mewujudkan Perencanaan dan Pengelolaan Anggaran Sekolah<br>yang Transparan, Akuntabel dan Efektif</p></div><i class="bi bi-building"></i></div>
-  <div class="row g-3 mb-4">
+  <div class="hero mb-4"><div><h2 class="fw-bold">Selamat Datang di ${esc(DB.set.app)}</h2><p class="mb-0 fs-5">Mewujudkan Perencanaan dan Pengelolaan Anggaran Sekolah<br>yang Transparan, Akuntabel dan Efektif</p></div><i class="bi bi-building"></i></div>
+  <div class="row g-3 mb-4" id="sec-ringkasan">
    <div class="col-6 col-xl-3"><div class="st b1"><i class="bi bi-file-earmark-text"></i><span>Total Rencana Kegiatan</span><span class="v">${DB.acts.length} Kegiatan</span></div></div>
    <div class="col-6 col-xl-3"><div class="st b2"><i class="bi bi-cash-stack"></i><span>Total Anggaran</span><span class="v">${rp(tot)}</span></div></div>
    <div class="col-6 col-xl-3"><div class="st b3"><i class="bi bi-check-circle"></i><span>Realisasi Anggaran</span><span class="v">${rp(re)}</span><span class="p">${pc(p)}</span></div></div>
-   <div class="col-6 col-xl-3"><div class="st b4"><i class="bi bi-bar-chart-line"></i><span>Sisa Anggaran</span><span class="v">${rp(sisa)}</span><span class="p">${pc(tot?100-p:0)}</span></div></div>
-  </div>
+   <div class="col-6 col-xl-3"><div class="st b4"><i class="bi bi-bar-chart-line"></i><span>Sisa Anggaran</span><span class="v">${rp(sisa)}</span><span class="p">${pc(tot?100-p:0)}</span></div></div></div>
   <div class="row g-3 mb-4">
-   <div class="col-lg-5"><div class="cx h-100"><h6 class="fw-bold"><i class="bi bi-bar-chart-fill text-primary me-2"></i>Grafik Realisasi Anggaran (2025)</h6>
+   <div class="col-lg-5" id="sec-grafik"><div class="cx h-100"><h6 class="fw-bold"><i class="bi bi-bar-chart-fill text-primary me-2"></i>Grafik Realisasi Anggaran (${thn()})</h6>
     <div class="row align-items-center"><div class="col-6 position-relative"><canvas id="c1"></canvas><div class="position-absolute top-50 start-50 translate-middle text-center"><div class="fs-4 fw-bold">${pc(p)}</div><small>Realisasi</small></div></div>
     <div class="col-6"><p><span class="dot" style="background:#1a73e8"></span>Realisasi<br><b>${rp(re)}</b></p><p class="mb-0"><span class="dot" style="background:#dfe6f3"></span>Sisa Anggaran<br><b>${rp(sisa)}</b></p></div></div></div></div>
-   <div class="col-lg-7"><div class="cx h-100"><div class="d-flex justify-content-between"><h6 class="fw-bold"><i class="bi bi-calendar-check text-primary me-2"></i>Kegiatan Terbaru</h6><a href="#kegiatan" class="small text-decoration-none">Lihat Semua →</a></div>
+   <div class="col-lg-7" id="sec-terbaru"><div class="cx h-100"><div class="d-flex justify-content-between"><h6 class="fw-bold"><i class="bi bi-calendar-check text-primary me-2"></i>Kegiatan Terbaru</h6><a href="#kegiatan" class="small text-decoration-none">Lihat Semua →</a></div>
     <div class="table-responsive"><table class="table table-sm align-middle mb-0"><thead><tr><th>Tanggal</th><th>Kegiatan</th><th class="text-end">Anggaran</th><th>Status</th></tr></thead><tbody>
     ${rec.map(a=>{const s=status(a);return`<tr><td>${tgl(a.date)}</td><td>${esc(a.name)}</td><td class="text-end">${rp(budget(a))}</td><td><span class="badge text-bg-${s[1]}">${s[0]}</span></td></tr>`}).join('')||'<tr><td colspan="4" class="text-center text-muted py-3">Belum ada kegiatan.</td></tr>'}
-    </tbody></table></div></div></div>
-  </div>
+    </tbody></table></div></div></div></div>
   <div class="row g-3">
-   <div class="col-lg-4"><div class="cx h-100"><h6 class="fw-bold">Anggaran per Sumber Dana</h6><canvas id="c2" height="170"></canvas></div></div>
-   <div class="col-lg-4"><div class="cx h-100"><h6 class="fw-bold"><i class="bi bi-megaphone-fill text-primary me-2"></i>Informasi Penting</h6>
-    <p><span class="dot" style="background:#e53935"></span>Ini versi demo statis; data hanya ada di browser Anda.</p>
-    <p><span class="dot" style="background:#f59e0b"></span>Batas pelaporan RKAS paling lambat 30 Juni 2025.</p>
-    <p class="mb-0"><span class="dot" style="background:#f59e0b"></span>Pastikan data sesuai sebelum cetak laporan.</p></div></div>
+   <div class="col-lg-4" id="sec-statistik"><div class="cx h-100"><h6 class="fw-bold">Anggaran per Sumber Dana</h6><canvas id="c2" height="170"></canvas></div></div>
+   <div class="col-lg-4" id="sec-info"><div class="cx h-100"><h6 class="fw-bold"><i class="bi bi-megaphone-fill text-primary me-2"></i>Informasi Penting &amp; Notifikasi</h6>
+    ${al.map(x=>`<p class="mb-2"><span class="dot" style="background:${x[0]==='danger'?'#e53935':'#f59e0b'}"></span>${esc(x[1])}</p>`).join('')||'<p class="text-muted">Tidak ada notifikasi.</p>'}
+    <p class="mb-0 small text-muted">Batas pelaporan RKAS: 30 Juni ${thn()}.</p></div></div>
    <div class="col-lg-4"><div class="cx h-100"><h6 class="fw-bold"><i class="bi bi-lightning-charge-fill text-primary me-2"></i>Menu Cepat</h6><div class="row g-2">
     <div class="col-6"><a class="q" style="background:#cfe0ff" href="#kegiatan"><i class="bi bi-file-earmark-plus"></i>Tambah Kegiatan</a></div>
     <div class="col-6"><a class="q" style="background:#c5f0df" href="#realisasi"><i class="bi bi-calculator"></i>Input Realisasi</a></div>
-    <div class="col-12"><a class="q" style="background:#fde2bd" onclick="window.print()"><i class="bi bi-printer"></i>Cetak Halaman</a></div></div></div></div>
-  </div>`;
+    <div class="col-6"><a class="q" style="background:#fde2bd" href="#laprkas"><i class="bi bi-bar-chart"></i>Lihat Laporan</a></div>
+    <div class="col-6"><a class="q" style="background:#e1d4fb" href="#pengguna"><i class="bi bi-gear"></i>Pengguna</a></div></div></div></div></div>`;
   chart&&chart.destroy();
   chart=new Chart($('#c1'),{type:'doughnut',data:{datasets:[{data:[re,Math.max(sisa,0)],backgroundColor:['#1a73e8','#dfe6f3'],borderWidth:0}]},options:{cutout:'72%',plugins:{tooltip:{callbacks:{label:c=>' '+rp(c.parsed)}}}}});
-  new Chart($('#c2'),{type:'bar',data:{labels:SRC,datasets:[{data:src,backgroundColor:['#12a77a','#1a73e8','#8b5cf6'],borderRadius:6}]},options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+rp(c.parsed.y)}}},scales:{y:{ticks:{callback:v=>v/1e6+' jt'}}}}});
+  new Chart($('#c2'),{type:'bar',data:{labels:SRC,datasets:[{data:src,backgroundColor:['#12a77a','#1a73e8','#8b5cf6','#f59e0b'],borderRadius:6}]},options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+rp(c.parsed.y)}}},scales:{y:{ticks:{callback:v=>v/1e6+' jt'}}}}});
 },
 kegiatan(){
   $('#view').innerHTML=`<div class="cx"><div class="d-flex flex-wrap gap-2 justify-content-between mb-3"><h5 class="fw-bold mb-0">Kegiatan &amp; Anggaran</h5>
-   <div class="d-flex gap-2"><input class="form-control form-control-sm" id="q" placeholder="Cari kegiatan..."><button class="btn btn-primary btn-sm text-nowrap" id="add"><i class="bi bi-plus-lg"></i> Tambah</button></div></div>
-   <div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>Tanggal</th><th>Kegiatan</th><th>Sumber Dana</th><th class="text-end">Vol × Harga</th><th class="text-end">Anggaran</th><th>Status</th><th></th></tr></thead><tbody id="tb"></tbody></table></div></div>`;
-  const draw=()=>{const k=$('#q').value.toLowerCase();const r=DB.acts.filter(a=>a.name.toLowerCase().includes(k)).sort((a,b)=>b.date.localeCompare(a.date));
-    $('#tb').innerHTML=r.map(a=>{const s=status(a);return`<tr><td>${tgl(a.date)}</td><td>${esc(a.name)}</td><td>${esc(a.src)}</td><td class="text-end">${a.volume} ${esc(a.unit)} × ${rp(a.price)}</td><td class="text-end fw-semibold">${rp(budget(a))}</td><td><span class="badge text-bg-${s[1]}">${s[0]}</span></td>
-    <td class="text-nowrap"><button class="btn btn-sm btn-outline-primary" data-e="${a.id}"><i class="bi bi-pencil"></i></button> <button class="btn btn-sm btn-outline-danger" data-d="${a.id}"><i class="bi bi-trash"></i></button></td></tr>`}).join('')||'<tr><td colspan="7" class="text-center text-muted py-4">Data tidak ditemukan.</td></tr>'};
+   <div class="d-flex gap-2"><input class="form-control form-control-sm" id="q" placeholder="Cari kegiatan..."><button class="btn btn-secondary btn-sm text-nowrap" id="dup" title="Salin kegiatan dengan menu edit"><i class="bi bi-files"></i></button><button class="btn btn-primary btn-sm text-nowrap" id="add"><i class="bi bi-plus-lg"></i> Tambah</button></div></div>
+   <div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>Tanggal</th><th>Kegiatan</th><th>Program</th><th>Sumber Dana</th><th class="text-end">Vol × Harga</th><th class="text-end">Anggaran</th><th>Status</th><th></th></tr></thead><tbody id="tb"></tbody></table></div></div>`;
+  $('#dup').remove();
+  const draw=()=>{const k=$('#q').value.toLowerCase();const r=DB.acts.filter(a=>(a.name+a.prog+a.src).toLowerCase().includes(k)).sort((a,b)=>b.date.localeCompare(a.date));
+    $('#tb').innerHTML=r.map(a=>{const s=status(a);return`<tr><td>${tgl(a.date)}</td><td>${esc(a.name)}</td><td>${esc(a.prog)}</td><td>${esc(a.src)}</td><td class="text-end">${a.volume} ${esc(a.unit)} × ${rp(a.price)}</td><td class="text-end fw-semibold">${rp(budget(a))}</td><td><span class="badge text-bg-${s[1]}">${s[0]}</span></td>
+    <td class="text-nowrap"><button class="btn btn-sm btn-outline-secondary" title="Duplikasi" data-c="${a.id}"><i class="bi bi-files"></i></button> <button class="btn btn-sm btn-outline-primary" data-e="${a.id}"><i class="bi bi-pencil"></i></button> <button class="btn btn-sm btn-outline-danger" data-d="${a.id}"><i class="bi bi-trash"></i></button></td></tr>`}).join('')||'<tr><td colspan="8" class="text-center text-muted py-4">Data tidak ditemukan.</td></tr>'};
   draw();$('#q').oninput=draw;$('#add').onclick=()=>form();
   $('#tb').onclick=e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.e)form(DB.acts.find(a=>a.id==b.dataset.e));
+    if(b.dataset.c){const a=DB.acts.find(x=>x.id==b.dataset.c);DB.acts.push({...a,id:DB.nid.a++,name:a.name+' (salinan)'});audit('Duplikasi',a.name);save();draw()}
     if(b.dataset.d){const id=+b.dataset.d;if(DB.trx.some(t=>t.act===id))return alert('Kegiatan sudah memiliki realisasi dan tidak dapat dihapus.');
-      if(confirm('Hapus kegiatan ini?')){DB.acts=DB.acts.filter(a=>a.id!==id);save();draw()}}};
-  function form(a){a=a||{name:'',date:'2025-04-20',volume:1,unit:'paket',price:0,src:SRC[0]};
+      if(confirm('Hapus kegiatan ini?')){audit('Hapus kegiatan',actName(id));DB.acts=DB.acts.filter(a=>a.id!==id);save();draw()}}};
+  function form(a){a=a||{name:'',date:today(),volume:1,unit:'paket',price:0,src:SRC[0],prog:DB.c.program[0]?.nama,rek:DB.c.rekening[0]?.nama};
     $('#mt').textContent=a.id?'Ubah Kegiatan':'Tambah Kegiatan';
     $('#mb').innerHTML=`<div class="mb-2"><label class="form-label">Nama kegiatan</label><input class="form-control" id="f1" required maxlength="120" value="${esc(a.name)}"></div>
     <div class="row g-2 mb-2"><div class="col"><label class="form-label">Tanggal</label><input type="date" class="form-control" id="f2" required value="${a.date}"></div>
-    <div class="col"><label class="form-label">Sumber dana</label><select class="form-select" id="f3">${SRC.map(s=>`<option ${s===a.src?'selected':''}>${s}</option>`).join('')}</select></div></div>
+    <div class="col"><label class="form-label">Sumber dana</label><select class="form-select" id="f3">${opt(SRC,a.src)}</select></div></div>
+    <div class="row g-2 mb-2"><div class="col"><label class="form-label">Program</label><select class="form-select" id="f7">${opt(DB.c.program.map(p=>p.nama),a.prog)}</select></div>
+    <div class="col"><label class="form-label">Kode rekening</label><select class="form-select" id="f8">${opt(DB.c.rekening.map(r=>r.nama),a.rek)}</select></div></div>
+    <div class="mb-2"><label class="form-label">Isi dari Standar Harga (opsional)</label><select class="form-select" id="f9"><option value="">-</option>${DB.c.shs.map((s,i)=>`<option value="${i}">${esc(s.uraian)} - ${rp(s.harga)}/${esc(s.satuan)}</option>`).join('')}</select></div>
     <div class="row g-2 mb-2"><div class="col-4"><label class="form-label">Volume</label><input type="number" min="0.01" step="any" class="form-control" id="f4" required value="${a.volume}"></div>
     <div class="col-3"><label class="form-label">Satuan</label><input class="form-control" id="f5" required value="${esc(a.unit)}"></div>
     <div class="col-5"><label class="form-label">Harga satuan (Rp)</label><input type="number" min="0" step="any" class="form-control" id="f6" required value="${a.price}"></div></div>
     <div class="alert alert-info py-2 mb-0">Jumlah anggaran: <b id="jm"></b></div>`;
     const jm=()=>$('#jm').textContent=rp($('#f4').value*$('#f6').value);jm();$('#f4').oninput=$('#f6').oninput=jm;
-    const m=bootstrap.Modal.getOrCreateInstance('#md');m.show();
+    $('#f9').onchange=e=>{const s=DB.c.shs[e.target.value];if(s){$('#f5').value=s.satuan;$('#f6').value=s.harga;jm()}};
+    modal().show();
     $('#mf').onsubmit=ev=>{ev.preventDefault();
-      const n={name:$('#f1').value.trim(),date:$('#f2').value,src:$('#f3').value,volume:+$('#f4').value,unit:$('#f5').value.trim(),price:+$('#f6').value};
+      const n={name:$('#f1').value.trim(),date:$('#f2').value,src:$('#f3').value,prog:$('#f7').value,rek:$('#f8').value,volume:+$('#f4').value,unit:$('#f5').value.trim(),price:+$('#f6').value};
       if(!n.name||n.volume<=0||n.price<0)return alert('Data tidak valid.');
-      if(a.id){if(n.volume*n.price<realOf(a.id))return alert('Anggaran tidak boleh lebih kecil dari realisasi ('+rp(realOf(a.id))+').');Object.assign(a,n)}
-      else DB.acts.push({id:DB.nid.a++,...n});
-      save();m.hide();draw()}}
+      if(a.id){if(n.volume*n.price<realOf(a.id))return alert('Anggaran tidak boleh lebih kecil dari realisasi ('+rp(realOf(a.id))+').');Object.assign(a,n);audit('Ubah kegiatan',n.name)}
+      else{DB.acts.push({id:DB.nid.a++,...n});audit('Tambah kegiatan',n.name)}
+      save();modal().hide();draw()}}
 },
 realisasi(){
   const opts=DB.acts.map(a=>`<option value="${a.id}">${esc(a.name)} (sisa ${rp(budget(a)-realOf(a.id))})</option>`).join('');
   $('#view').innerHTML=`<div class="row g-3"><div class="col-lg-4"><form class="cx" id="rf"><h6 class="fw-bold">Input Transaksi</h6>
    <label class="form-label">Kegiatan</label><select class="form-select mb-2" id="r1">${opts}</select>
-   <label class="form-label">Tanggal</label><input type="date" class="form-control mb-2" id="r2" required value="2025-04-20">
+   <label class="form-label">Tanggal</label><input type="date" class="form-control mb-2" id="r2" required value="${today()}">
    <label class="form-label">Jumlah (Rp)</label><input type="number" min="1" step="any" class="form-control mb-2" id="r3" required>
+   <label class="form-label">Dibayar lewat</label><select class="form-select mb-2" id="r5"><option>Tunai</option><option>Bank</option></select>
    <label class="form-label">Uraian</label><input class="form-control mb-3" id="r4" required maxlength="150">
    <button class="btn btn-primary w-100">Simpan Transaksi</button></form></div>
-  <div class="col-lg-8"><div class="cx"><h6 class="fw-bold">Riwayat Transaksi</h6><div class="table-responsive"><table class="table table-sm align-middle"><thead><tr><th>Tanggal</th><th>Kegiatan</th><th>Uraian</th><th class="text-end">Jumlah</th><th></th></tr></thead><tbody>
-   ${[...DB.trx].sort((a,b)=>b.date.localeCompare(a.date)).map(t=>`<tr><td>${tgl(t.date)}</td><td>${esc(DB.acts.find(a=>a.id===t.act)?.name)}</td><td>${esc(t.desc)}</td><td class="text-end">${rp(t.amount)}</td><td><button class="btn btn-sm btn-outline-danger" data-x="${t.id}">Batalkan</button></td></tr>`).join('')||'<tr><td colspan="5" class="text-center text-muted py-4">Belum ada transaksi.</td></tr>'}
+  <div class="col-lg-8"><div class="cx"><h6 class="fw-bold">Riwayat Transaksi</h6><div class="table-responsive"><table class="table table-sm align-middle"><thead><tr><th>Tanggal</th><th>Kegiatan</th><th>Uraian</th><th>Via</th><th class="text-end">Jumlah</th><th></th></tr></thead><tbody>
+   ${[...DB.trx].sort((a,b)=>b.date.localeCompare(a.date)).map(t=>`<tr><td>${tgl(t.date)}</td><td>${esc(actName(t.act))}</td><td>${esc(t.desc)}</td><td>${esc(t.via||'Tunai')}</td><td class="text-end">${rp(t.amount)}</td><td><button class="btn btn-sm btn-outline-danger" data-x="${t.id}">Batalkan</button></td></tr>`).join('')||'<tr><td colspan="6" class="text-center text-muted py-4">Belum ada transaksi.</td></tr>'}
    </tbody></table></div></div></div></div>`;
   $('#rf').onsubmit=e=>{e.preventDefault();const id=+$('#r1').value,amt=+$('#r3').value,a=DB.acts.find(x=>x.id===id);
     if(!a)return alert('Belum ada kegiatan.');
     if(amt>budget(a)-realOf(id))return alert('Realisasi melebihi sisa anggaran kegiatan ('+rp(budget(a)-realOf(id))+'). Diperlukan persetujuan khusus.');
-    DB.trx.push({id:DB.nid.t++,act:id,date:$('#r2').value,amount:amt,desc:$('#r4').value.trim()});save();V.realisasi()};
-  $('#view').querySelector('tbody').onclick=e=>{const b=e.target.closest('[data-x]');if(b&&confirm('Batalkan transaksi ini?')){DB.trx=DB.trx.filter(t=>t.id!=b.dataset.x);save();V.realisasi()}};
-}};
+    DB.trx.push({id:DB.nid.t++,act:id,date:$('#r2').value,amount:amt,desc:$('#r4').value.trim(),via:$('#r5').value});audit('Tambah transaksi',a.name+' '+rp(amt));save();V.realisasi()};
+  $('#view').querySelector('tbody').onclick=e=>{const b=e.target.closest('[data-x]');if(b&&confirm('Batalkan transaksi ini?')){audit('Batalkan transaksi','#'+b.dataset.x);DB.trx=DB.trx.filter(t=>t.id!=b.dataset.x);save();V.realisasi()}};
+},
+/* laporan */
+lapkegiatan(){rep('Laporan Per Kegiatan',['Kegiatan','Anggaran','Realisasi','Sisa','%'],sorted().map(a=>{const re=realOf(a.id),b=budget(a);return[a.name,b,re,b-re,pc(b?re/b*100:0)]}),['Total',sum(DB.acts,budget),sum(DB.trx,t=>t.amount),sum(DB.acts,budget)-sum(DB.trx,t=>t.amount),''])},
+laprkas(){rep('Laporan RKAS',['Kegiatan','Program','Rekening','Sumber Dana','Volume','Satuan','Harga Satuan','Jumlah'],sorted().map(a=>[a.name,a.prog,a.rek,a.src,String(a.volume),a.unit,a.price,budget(a)]),['Total','','','','','','',sum(DB.acts,budget)])},
+rincian(){rep('Rincian Belanja',['Uraian','Rekening','Sumber Dana','Volume','Satuan','Harga Satuan','Jumlah'],sorted().map(a=>[a.name,a.rek,a.src,String(a.volume),a.unit,a.price,budget(a)]),['Total','','','','','',sum(DB.acts,budget)])},
+lapreal(){rep('Laporan Realisasi Anggaran',['Tanggal','Kegiatan','Uraian','Jumlah'],[...DB.trx].sort((a,b)=>a.date.localeCompare(b.date)).map(t=>[tgl(t.date),actName(t.act),t.desc,t.amount]),['Total','','',sum(DB.trx,t=>t.amount)])},
+lapsisa(){rep('Laporan Sisa Anggaran',['Kegiatan','Anggaran','Realisasi','Sisa'],sorted().map(a=>[a.name,budget(a),realOf(a.id),budget(a)-realOf(a.id)]),['Total',sum(DB.acts,budget),sum(DB.trx,t=>t.amount),sum(DB.acts,budget)-sum(DB.trx,t=>t.amount)])},
+lapgrup(it){const f=it.p==='prog'?'prog':'src',names=f==='prog'?DB.c.program.map(p=>p.nama):SRC;
+  const r=names.map(x=>{const l=DB.acts.filter(a=>a[f]===x),b=sum(l,budget),re=sum(l,a=>realOf(a.id));return[x,l.length,b,re,b-re]});
+  rep(it.label,[f==='prog'?'Program':'Sumber Dana','Jml Kegiatan','Anggaran','Realisasi','Sisa'],r,['Total',sum(r,x=>x[1]),sum(r,x=>x[2]),sum(r,x=>x[3]),sum(r,x=>x[4])])},
+lapbos(){const l=DB.acts.filter(a=>/^BOS/.test(a.src));rep('Laporan Penggunaan Dana BOS',['Sumber Dana','Kegiatan','Anggaran','Realisasi'],l.map(a=>[a.src,a.name,budget(a),realOf(a.id)]),['Total','',sum(l,budget),sum(l,a=>realOf(a.id))])},
+bku(){let k=0;rep('Buku Kas Umum',['Tanggal','Uraian','Kegiatan','Pengeluaran','Kumulatif'],[...DB.trx].sort((a,b)=>a.date.localeCompare(b.date)).map(t=>{k+=t.amount;return[tgl(t.date),t.desc,actName(t.act),t.amount,k]}),['Total','','',sum(DB.trx,t=>t.amount),''])},
+buku(it){const L=ledger(it.p),sd=L.length?L[L.length-1][4]:0;rep(it.label,['Tanggal','Uraian','Penerimaan','Pengeluaran','Saldo'],L,['Saldo akhir','','','',sd])},
+lappajak(){rep('Laporan Pajak',['Tanggal','Jenis','Uraian','Dasar','Tarif %','Pajak','Status'],DB.c.pajak.map(p=>[tgl(p.tanggal),p.jenis,p.uraian,p.dasar,String(p.tarif),p.nilai,p.status]),['Total','','','','',sum(DB.c.pajak,p=>p.nilai),''])},
+laptahunan(){const tot=sum(DB.acts,budget),re=sum(DB.trx,t=>t.amount),pn=sum(DB.c.penerimaan,p=>+p.jumlah);
+  rep('Laporan Tahunan '+thn(),['Uraian','Jumlah'],[['Total penerimaan dana',pn],['Total anggaran (RKAS)',tot],['Total realisasi',re],['Sisa anggaran',tot-re],['Persentase realisasi',pc(tot?re/tot*100:0)],['Jumlah kegiatan',String(DB.acts.length)],['Pajak belum disetor',sum(DB.c.pajak.filter(p=>p.status==='Belum Disetor'),p=>p.nilai)],['Status RKAS',DB.rkas.status]])},
+/* alur kerja */
+revisi(){
+  const L=DB.c.revisi;
+  $('#view').innerHTML=`<div class="row g-3"><div class="col-lg-4"><form class="cx" id="vf"><h6 class="fw-bold">Ajukan Revisi Anggaran</h6>
+   <label class="form-label">Kegiatan</label><select class="form-select mb-2" id="v1">${opt(OA())}</select>
+   <label class="form-label">Anggaran setelah revisi (Rp)</label><input type="number" min="0" step="any" class="form-control mb-2" id="v2" required>
+   <label class="form-label">Alasan</label><textarea class="form-control mb-3" id="v3" rows="2" required></textarea><button class="btn btn-primary w-100">Ajukan</button></form></div>
+  <div class="col-lg-8"><div class="cx"><h6 class="fw-bold">Riwayat Revisi</h6><div class="table-responsive"><table class="table table-sm align-middle"><thead><tr><th>No</th><th>Tanggal</th><th>Kegiatan</th><th class="text-end">Sebelum</th><th class="text-end">Sesudah</th><th>Alasan</th><th>Status</th><th></th></tr></thead><tbody>
+  ${L.map(r=>`<tr><td>${r.no}</td><td>${tgl(r.tgl)}</td><td>${esc(actName(r.act))}</td><td class="text-end">${rp(r.sebelum)}</td><td class="text-end">${rp(r.sesudah)}</td><td>${esc(r.alasan)}</td><td>${r.status}</td><td class="text-nowrap">${r.status==='Diajukan'?`<button class="btn btn-sm btn-success" data-s="${r.id}">Setujui</button> <button class="btn btn-sm btn-outline-danger" data-t="${r.id}">Tolak</button>`:''}</td></tr>`).join('')||'<tr><td colspan="8" class="text-center text-muted py-4">Belum ada revisi.</td></tr>'}</tbody></table></div><p class="small text-muted mb-0">Riwayat revisi tidak dihapus. Revisi yang disetujui mengubah harga satuan kegiatan.</p></div></div></div>`;
+  $('#vf').onsubmit=e=>{e.preventDefault();const a=DB.acts.find(x=>x.id==$('#v1').value);if(!a)return;
+    L.push({id:uid(),no:L.length+1,tgl:today(),act:a.id,sebelum:budget(a),sesudah:+$('#v2').value,alasan:$('#v3').value.trim(),status:'Diajukan'});audit('Ajukan revisi',a.name);save();V.revisi()};
+  $('#view').querySelector('tbody').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    const r=L.find(x=>x.id==(b.dataset.s||b.dataset.t));
+    if(b.dataset.s){const a=DB.acts.find(x=>x.id==r.act);if(r.sesudah<realOf(a.id))return alert('Anggaran baru lebih kecil dari realisasi.');a.price=r.sesudah/a.volume;r.status='Disetujui'}else r.status='Ditolak';
+    audit('Revisi '+r.status,actName(r.act));save();V.revisi()}},
+pergeseran(){
+  const L=DB.c.pergeseran;
+  $('#view').innerHTML=`<div class="row g-3"><div class="col-lg-4"><form class="cx" id="pf"><h6 class="fw-bold">Pergeseran Anggaran</h6>
+   <label class="form-label">Dari kegiatan</label><select class="form-select mb-2" id="p1">${opt(OA())}</select>
+   <label class="form-label">Ke kegiatan</label><select class="form-select mb-2" id="p2">${opt(OA())}</select>
+   <label class="form-label">Jumlah (Rp)</label><input type="number" min="1" step="any" class="form-control mb-2" id="p3" required>
+   <label class="form-label">Alasan</label><input class="form-control mb-3" id="p4" required><button class="btn btn-primary w-100">Geser</button></form></div>
+  <div class="col-lg-8"><div class="cx"><h6 class="fw-bold">Riwayat Pergeseran</h6><table class="table table-sm"><thead><tr><th>Tanggal</th><th>Dari</th><th>Ke</th><th class="text-end">Jumlah</th><th>Alasan</th></tr></thead><tbody>
+  ${L.map(r=>`<tr><td>${tgl(r.tgl)}</td><td>${esc(actName(r.dari))}</td><td>${esc(actName(r.ke))}</td><td class="text-end">${rp(r.jumlah)}</td><td>${esc(r.alasan)}</td></tr>`).join('')||'<tr><td colspan="5" class="text-center text-muted py-4">Belum ada pergeseran.</td></tr>'}</tbody></table></div></div></div>`;
+  $('#pf').onsubmit=e=>{e.preventDefault();const a=DB.acts.find(x=>x.id==$('#p1').value),b=DB.acts.find(x=>x.id==$('#p2').value),j=+$('#p3').value;
+    if(!a||!b||a===b)return alert('Pilih dua kegiatan yang berbeda.');
+    if(j>budget(a)-realOf(a.id))return alert('Jumlah melebihi sisa anggaran kegiatan asal ('+rp(budget(a)-realOf(a.id))+').');
+    a.price-=j/a.volume;b.price+=j/b.volume;L.push({id:uid(),tgl:today(),dari:a.id,ke:b.id,jumlah:j,alasan:$('#p4').value.trim()});audit('Pergeseran',a.name+' → '+b.name+' '+rp(j));save();V.pergeseran()}},
+pengesahan(){
+  const FL={Draft:['Diajukan'],Diajukan:['Dalam Pemeriksaan','Ditolak'],'Dalam Pemeriksaan':['Disetujui','Ditolak'],Disetujui:['Disahkan','Ditolak'],Ditolak:['Draft'],Disahkan:[]};
+  const R=DB.rkas,who={Diajukan:'Tim Perencana','Dalam Pemeriksaan':'Bendahara',Disetujui:'Bendahara',Disahkan:'Kepala Sekolah',Ditolak:'Pemeriksa',Draft:'Tim Perencana'};
+  $('#view').innerHTML=`<div class="cx"><h5 class="fw-bold">Pengesahan Anggaran</h5><p>Alur: Tim Perencana → Bendahara → Kepala Sekolah → Disahkan. Status saat ini: <span class="badge text-bg-primary fs-6">${R.status}</span> &nbsp; Total anggaran: <b>${rp(sum(DB.acts,budget))}</b></p>
+  ${FL[R.status].length?`<div class="input-group mb-3" style="max-width:640px"><input class="form-control" id="sc" placeholder="Catatan (opsional)">${FL[R.status].map(s=>`<button class="btn btn-${s==='Ditolak'?'outline-danger':'primary'}" data-s="${s}">${s}</button>`).join('')}</div>`:'<div class="alert alert-success">RKAS telah disahkan.</div>'}
+  <table class="table table-sm"><thead><tr><th>Waktu</th><th>Pengguna</th><th>Status</th><th>Catatan</th></tr></thead><tbody>${R.log.map(l=>`<tr><td>${esc(l.t)}</td><td>${esc(l.u)}</td><td>${esc(l.st)}</td><td>${esc(l.cat)}</td></tr>`).join('')}</tbody></table></div>`;
+  $('#view').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{R.status=b.dataset.s;R.log.unshift({t:new Date().toLocaleString('id-ID'),u:'admin ('+who[R.status]+')',st:R.status,cat:$('#sc').value});audit('Status RKAS',R.status);save();V.pengesahan()})},
+pemeriksaan(){
+  const D=DB.c.dok;
+  rep('Pemeriksaan Dokumen',['Tanggal','Transaksi','Jumlah','Status Dokumen','Catatan'],DB.trx.map(t=>[tgl(t.date),t.desc,t.amount,'@s'+t.id,'@c'+t.id]));
+  document.querySelectorAll('#view tbody td').forEach(td=>{const m=td.textContent.match(/^@([sc])(\d+)$/);if(!m)return;const d=D[m[2]]||(D[m[2]]={st:'Belum Diperiksa',cat:''});
+   if(m[1]==='s'){td.innerHTML=`<select class="form-select form-select-sm">${opt(['Belum Diperiksa','Lengkap','Belum Lengkap'],d.st)}</select>`;td.firstChild.onchange=e=>{d.st=e.target.value;audit('Periksa dokumen','#'+m[2]);save()}}
+   else{td.innerHTML='<input class="form-control form-control-sm">';td.firstChild.value=d.cat;td.firstChild.onchange=e=>{d.cat=e.target.value;save()}}})},
+/* pengaturan & lainnya */
+sekolah(){const s=DB.sch,K=[['name','Nama sekolah'],['npsn','NPSN'],['alamat','Alamat'],['telp','Telepon'],['kepsek','Kepala sekolah'],['nipk','NIP kepala sekolah'],['bend','Bendahara'],['nipb','NIP bendahara']];
+  txt('Data / Profil Sekolah',`<form id="sf" style="max-width:560px">${K.map(k=>`<label class="form-label mt-2">${k[1]}</label><input class="form-control" data-k="${k[0]}" required value="${esc(s[k[0]])}">`).join('')}<button class="btn btn-primary mt-3">Simpan</button></form>`);
+  $('#sf').onsubmit=e=>{e.preventDefault();document.querySelectorAll('#sf [data-k]').forEach(i=>s[i.dataset.k]=i.value.trim());audit('Ubah profil sekolah','');save();head();alert('Tersimpan.')}},
+logo(){txt('Logo Sekolah',`<p>Unggah gambar PNG/JPG (maks. 200 KB). Logo tampil di sidebar dan laporan.</p>${DB.logo?`<img src="${DB.logo}" class="lg mb-3" style="height:90px"><br>`:''}<input type="file" accept="image/png,image/jpeg" class="form-control mb-2" id="lf2" style="max-width:420px">${DB.logo?'<button class="btn btn-outline-danger btn-sm" id="lx">Hapus logo</button>':''}`);
+  $('#lf2').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>204800)return alert('Ukuran melebihi 200 KB.');const r=new FileReader();r.onload=()=>{DB.logo=r.result;audit('Ubah logo','');save();head();V.logo()};r.readAsDataURL(f)};
+  $('#lx')&&($('#lx').onclick=()=>{DB.logo='';save();head();V.logo()})},
+kop(){const k=DB.set.kop;txt('Kop Surat',`<p>Kosongkan untuk memakai data sekolah otomatis.</p><form id="kf" style="max-width:560px">${['Baris 1 (nama instansi)','Baris 2 (alamat)','Baris 3 (NPSN / telepon)'].map((l,i)=>`<label class="form-label mt-2">${l}</label><input class="form-control" data-i="${i}" value="${esc(k[i])}">`).join('')}<button class="btn btn-primary mt-3">Simpan</button></form>`);
+  $('#kf').onsubmit=e=>{e.preventDefault();document.querySelectorAll('#kf [data-i]').forEach(i=>k[i.dataset.i]=i.value.trim());audit('Ubah kop surat','');save();alert('Tersimpan. Lihat pada menu laporan.')}},
+setapp(){const S=DB.set;txt('Pengaturan Aplikasi',`<form id="af" style="max-width:480px"><label class="form-label">Nama aplikasi</label><input class="form-control mb-3" id="a1" required value="${esc(S.app)}"><div class="form-check form-switch mb-3"><input class="form-check-input" type="checkbox" id="a2" ${S.dark?'checked':''}><label class="form-check-label">Mode gelap</label></div><button class="btn btn-primary">Simpan</button></form>`);
+  $('#af').onsubmit=e=>{e.preventDefault();S.app=$('#a1').value.trim();S.dark=$('#a2').checked;save();head();alert('Tersimpan.')}},
+setnotif(){const S=DB.set;txt('Pengaturan Notifikasi',`<form id="nf" style="max-width:480px"><label class="form-label">Peringatan bila realisasi kegiatan mencapai (%)</label><input type="number" min="1" max="100" class="form-control mb-3" id="n1" value="${S.ambang}"><div class="form-check form-switch mb-3"><input class="form-check-input" type="checkbox" id="n2" ${S.notifPajak?'checked':''}><label class="form-check-label">Ingatkan pajak yang belum disetor</label></div><button class="btn btn-primary">Simpan</button></form>`);
+  $('#nf').onsubmit=e=>{e.preventDefault();S.ambang=Math.min(100,Math.max(1,+$('#n1').value));S.notifPajak=$('#n2').checked;save();alert('Tersimpan. Notifikasi tampil di Dashboard.')}},
+backup(){txt('Backup Database','<p>Unduh seluruh data sebagai file JSON.</p><button class="btn btn-primary" id="bk"><i class="bi bi-download"></i> Unduh Backup</button>');$('#bk').onclick=()=>{audit('Backup','');save();dl('rkas-backup.json',JSON.stringify(DB),'application/json')}},
+restore(){txt('Restore Database','<p>Pilih file backup JSON. Data saat ini akan <b>diganti</b>.</p><input type="file" accept=".json" class="form-control" id="rs" style="max-width:420px">');
+  $('#rs').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!Array.isArray(d.acts)||!Array.isArray(d.trx)||!d.nid||!d.c||!d.sch)throw 0;if(confirm('Ganti data saat ini dengan backup?')){DB=d;refSrc();save();head();location.hash='dashboard'}}catch(x){alert('File backup tidak valid.')}})}},
+excel(){txt('Export Excel','<p>Unduh daftar kegiatan dan anggaran (CSV, dapat dibuka di Excel).</p><button class="btn btn-success" id="xl"><i class="bi bi-file-earmark-excel"></i> Unduh CSV</button>');
+  $('#xl').onclick=()=>dl('rkas-'+thn()+'.csv','\ufeff'+['Tanggal;Kegiatan;Program;Sumber Dana;Volume;Satuan;Harga Satuan;Anggaran;Realisasi',...sorted().map(a=>[a.date,'"'+a.name.replace(/"/g,'""')+'"','"'+a.prog+'"',a.src,a.volume,a.unit,a.price,budget(a),realOf(a.id)].join(';'))].join('\r\n'),'text/csv')},
+cetak(){V.laprkas();setTimeout(()=>window.print(),300)},
+roles(){const P={Administrator:'Semua fitur','Kepala Sekolah':'Mengesahkan anggaran, melihat laporan',Bendahara:'Memeriksa anggaran, mengelola realisasi','Operator':'Input data sekolah dan transaksi','Tim Perencana':'Menyusun RKAS',Auditor:'Hanya baca dan audit'};rep('Role dan Permission',['Role','Hak akses (deskripsi)'],ROLES.map(r=>[r,P[r]]),null,'<p class="small text-muted">Versi statis: peran bersifat deskriptif. Penegakan hak akses nyata ada pada versi Laravel.</p>')},
+peran(it){crud('user',x=>x.peran===it.p,'Pengguna: '+it.p)},
+riwayat(){rep('Riwayat Login',['Waktu','Pengguna'],DB.c.login.map(l=>[l.t,l.u]))},
+audit(){rep('Audit Log',['Waktu','Pengguna','Aksi','Keterangan'],DB.c.audit.map(a=>[a.t,a.u,a.a,a.d]))},
+panduan(){txt('Panduan Penggunaan','<ol><li>Lengkapi <b>Data Master</b> (program, rekening, sumber dana, vendor).</li><li>Susun anggaran di <b>Kegiatan Sekolah</b>.</li><li>Ajukan dan sahkan di <b>Pengesahan Anggaran</b>.</li><li>Catat pengeluaran di <b>Realisasi Anggaran</b>; revisi lewat <b>Revisi</b> atau <b>Pergeseran</b>.</li><li>Lihat <b>Pelaporan</b>, cetak, atau Export Excel.</li><li>Gunakan <b>Backup Database</b> secara berkala.</li></ol>')},
+faq(){txt('FAQ','<p><b>Di mana data disimpan?</b> Di browser perangkat ini (localStorage). Data tidak dibagikan antar perangkat; gunakan Backup/Restore.</p><p><b>Apakah terhubung ke ARKAS/Dapodik?</b> Tidak.</p><p><b>Apakah login aman?</b> Tidak. Ini demo statis tanpa server.</p><p class="mb-0"><b>Mengembalikan data awal?</b> Klik Reset Data Demo.</p>')},
+tentang(){txt('Tentang Aplikasi','<p class="mb-0">Aplikasi RKAS versi demo statis 2.0. Bukan aplikasi resmi pemerintah. Data contoh: SD Negeri 001 Maju Jaya, TA 2025.</p>')}
+};
+Object.keys(CFG).forEach(k=>{if(!V[k])V[k]=()=>crud(k)});
+V.pengguna=()=>crud('user');
 
-function route(){const v=V[location.hash.slice(1)]?location.hash.slice(1):'dashboard';
-  document.querySelectorAll('.sb [data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v===v));V[v]();$('#sb').classList.remove('on2')}
-document.querySelectorAll('.sb [data-v]').forEach(a=>a.onclick=()=>{location.hash=a.dataset.v});
+/* ---------- menu ---------- */
+const M=[
+['Dashboard','bi-house-door-fill',[['Dashboard Utama','dashboard'],['Ringkasan Anggaran','d-ringkasan','dashboard','sec-ringkasan'],['Grafik Realisasi Anggaran','d-grafik','dashboard','sec-grafik'],['Statistik Kegiatan','d-statistik','dashboard','sec-statistik'],['Kegiatan Terbaru','d-terbaru','dashboard','sec-terbaru'],['Informasi Penting','d-info','dashboard','sec-info'],['Notifikasi Sistem','d-notif','dashboard','sec-info']]],
+['Perencanaan','bi-journal-text',[['Data Rencana Kerja Sekolah (RKJM)','rkjm'],['Rencana Kerja Tahunan (RKT)','rkt'],['Rencana Kegiatan dan Anggaran (RKA)','rka','kegiatan'],['Program Sekolah','program'],['Kegiatan Sekolah','kegiatan'],['Sub Kegiatan','subkegiatan'],['Target dan Indikator','target']]],
+['Penganggaran','bi-wallet2',[['Penyusunan Anggaran','anggaran','kegiatan'],['Rincian Belanja','rincian'],['Standar Harga Satuan','shs'],['Kode Rekening','rekening'],['Sumber Dana','sumber'],['Revisi Anggaran','revisi'],['Pergeseran Anggaran','pergeseran'],['Pengesahan Anggaran','pengesahan']]],
+['Pelaksanaan','bi-cash-coin',[['Realisasi Anggaran','realisasi'],['Input Transaksi','transaksi','realisasi'],['Bukti Pengeluaran','bukti'],['Buku Kas Umum','bku'],['Buku Pembantu Kas','bpkas','buku',0,'Tunai'],['Buku Pembantu Bank','bpbank','buku',0,'Bank'],['Buku Pembantu Pajak','bppajak','lappajak'],['Pengelolaan Pembelian','pembelian'],['Pengelolaan Vendor','vendor'],['Laporan Kegiatan','lapkegiatan']]],
+['Penatausahaan','bi-folder-check',[['Data Transaksi','datatrx','lapreal'],['Data Penerimaan','penerimaan'],['Data Pengeluaran','pengeluaran','lapreal'],['Pengelolaan Pajak','pajak'],['Kas Tunai','kastunai','buku',0,'Tunai'],['Kas Bank','kasbank','buku',0,'Bank'],['Rekonsiliasi','rekon'],['Pemeriksaan Dokumen','pemeriksaan']]],
+['Pelaporan','bi-file-earmark-text',[['Laporan RKAS','laprkas'],['Laporan RKA','laprka','laprkas'],['Laporan Realisasi Anggaran','lapreal'],['Laporan Sisa Anggaran','lapsisa'],['Laporan Per Kegiatan','lapperkegiatan','lapkegiatan'],['Laporan Per Program','lapprogram','lapgrup',0,'prog'],['Laporan Per Sumber Dana','lapsumber','lapgrup',0,'src'],['Laporan Buku Kas Umum','lapbku','bku'],['Laporan Pajak','lappajak'],['Laporan Tahunan','laptahunan'],['Laporan BOS','lapbos'],['Cetak PDF','cetak'],['Export Excel','excel']]],
+['Data Master','bi-database',[['Data Sekolah','sekolah'],['Data Tahun Anggaran','tahun'],['Data Program','dprogram','program'],['Data Kegiatan','dkegiatan','kegiatan'],['Data Sub Kegiatan','dsub','subkegiatan'],['Data Rekening Belanja','drekening','rekening'],['Data Sumber Dana','dsumber','sumber'],['Data Standar Harga','dshs','shs'],['Data Vendor','dvendor','vendor'],['Data Pegawai','pegawai']]],
+['Pengguna dan Hak Akses','bi-people',[['Data Pengguna','pengguna'],['Role dan Permission','roles'],['Administrator','r1','peran',0,'Administrator'],['Kepala Sekolah','r2','peran',0,'Kepala Sekolah'],['Bendahara','r3','peran',0,'Bendahara'],['Operator','r4','peran',0,'Operator'],['Tim Perencana','r5','peran',0,'Tim Perencana'],['Auditor','r6','peran',0,'Auditor'],['Riwayat Login','riwayat']]],
+['Pengaturan','bi-gear-fill',[['Profil Sekolah','profil','sekolah'],['Pengaturan Aplikasi','setapp'],['Logo Sekolah','logo'],['Kop Surat','kop'],['Pengaturan Tahun Anggaran','settahun','tahun'],['Backup Database','backup'],['Restore Database','restore'],['Audit Log','audit'],['Pengaturan Notifikasi','setnotif']]],
+['Bantuan','bi-question-circle',[['Panduan Penggunaan','panduan'],['FAQ','faq'],['Tentang Aplikasi','tentang']]]
+];
+const ITEMS={};M.forEach(g=>g[2].forEach(i=>ITEMS[i[1]]={label:i[0],view:i[2]||i[1],sec:i[3],p:i[4]}));
+$('#nav').innerHTML=M.map(g=>`<a class="g"><span><i class="bi ${g[1]} me-2"></i>${g[0]}</span><i class="bi bi-chevron-down ch"></i></a><div class="sub">${g[2].map(i=>`<a data-v="${i[1]}">${esc(i[0])}</a>`).join('')}</div>`).join('');
+function head(){document.documentElement.setAttribute('data-bs-theme',DB.set.dark?'dark':'light');$('#an').textContent=DB.set.app;$('#sn').textContent=DB.sch.name;document.title=DB.set.app;
+  $('#lg').innerHTML=DB.logo?`<img src="${DB.logo}">`:'<i class="bi bi-mortarboard-fill"></i>'}
+function route(){
+  const k=ITEMS[location.hash.slice(1)]?location.hash.slice(1):'dashboard',it=ITEMS[k];
+  document.querySelectorAll('.sb [data-v]').forEach(a=>{const on=a.dataset.v===k;a.classList.toggle('on',on);if(on){a.parentElement.classList.add('open');a.parentElement.previousElementSibling.classList.add('open')}});
+  V[it.view](it);
+  if(it.sec)setTimeout(()=>document.getElementById(it.sec)?.scrollIntoView({behavior:'smooth',block:'start'}),50);else scrollTo(0,0);
+  $('#sb').classList.remove('on2')}
+document.querySelectorAll('.sb .g').forEach(g=>g.onclick=()=>{g.classList.toggle('open');g.nextElementSibling.classList.toggle('open')});
+document.querySelectorAll('.sb [data-v]').forEach(a=>a.onclick=()=>{if(location.hash.slice(1)===a.dataset.v)route();else location.hash=a.dataset.v});
 window.onhashchange=route;
 $('#tg').onclick=()=>$('#sb').classList.toggle(innerWidth<900?'on2':'off');
-$('#reset').onclick=()=>{if(confirm('Kembalikan data demo awal?')){DB=seed();save();route()}};
-const login=ok=>{$('#login').style.display=ok?'none':'flex';if(ok)route()};
-$('#lf').onsubmit=e=>{e.preventDefault();if($('#u').value==='admin'&&$('#pw').value==='password'){try{sessionStorage.setItem('rkas-in','1')}catch(x){}login(true)}else $('#le').textContent='Username atau password salah.'};
+$('#reset').onclick=()=>{if(confirm('Kembalikan data demo awal? Semua perubahan akan hilang.')){DB=seed();refSrc();save();head();route()}};
+const login=ok=>{$('#login').style.display=ok?'none':'flex';if(ok){head();route()}};
+$('#lf').onsubmit=e=>{e.preventDefault();if($('#u').value==='admin'&&$('#pw').value==='password'){try{sessionStorage.setItem('rkas-in','1')}catch(x){}DB.c.login.unshift({t:new Date().toLocaleString('id-ID'),u:'admin'});DB.c.login.length=Math.min(DB.c.login.length,100);save();login(true)}else $('#le').textContent='Username atau password salah.'};
 $('#out').onclick=()=>{try{sessionStorage.removeItem('rkas-in')}catch(x){}login(false)};
 let on=false;try{on=sessionStorage.getItem('rkas-in')}catch(x){}
-login(!!on);
+head();login(!!on);
 </script>
 </body>
 </html>
