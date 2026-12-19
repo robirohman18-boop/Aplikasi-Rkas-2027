@@ -121,6 +121,7 @@ const thn=()=>(DB.c.tahun.find(t=>t.aktif==='Ya')||{tahun:'-'}).tahun;
 const budget=a=>a.volume*a.price;
 const realOf=id=>DB.trx.filter(t=>t.act===id).reduce((s,t)=>s+t.amount,0);
 const status=a=>{const r=realOf(a.id),b=budget(a);return r>=b&&b>0?['Terealisasi','success']:r>0?['Dalam Proses','primary']:['Direncanakan','warning']};
+const locked=()=>DB.set.kunci&&DB.rkas.status==='Disahkan',MSGL='Anggaran sudah disahkan dan dikunci. Gunakan menu Revisi Anggaran atau Pergeseran Anggaran.';
 const sum=(a,f)=>a.reduce((x,y)=>x+f(y),0);
 const sorted=()=>[...DB.acts].sort((a,b)=>a.date.localeCompare(b.date));
 const actName=id=>DB.acts.find(a=>a.id==id)?.name||'-';
@@ -128,13 +129,16 @@ let chart;
 
 /* ---------- komponen umum ---------- */
 const fmtN=(c,v)=>typeof v==='number'?(c===1?rp(v):v.toLocaleString('id-ID')):esc(v);
-const rep=(title,head,rows,foot,extra)=>{const k=DB.set.kop,s=DB.sch;
- $('#view').innerHTML=`<div class="cx"><div class="d-flex justify-content-between mb-3"><h5 class="fw-bold mb-0">${esc(title)}</h5><button class="btn btn-outline-primary btn-sm" onclick="window.print()"><i class="bi bi-printer"></i> Cetak</button></div>
+const rep=(title,head,rows,foot,extra)=>{window._rep={title,head,rows,foot};const k=DB.set.kop,s=DB.sch;
+ $('#view').innerHTML=`<div class="cx"><div class="d-flex justify-content-between mb-3"><h5 class="fw-bold mb-0">${esc(title)}</h5><div class="d-flex gap-2"><button class="btn btn-outline-success btn-sm" onclick="csvRep()"><i class="bi bi-file-earmark-excel"></i> CSV</button><button class="btn btn-outline-primary btn-sm" onclick="window.print()"><i class="bi bi-printer"></i> Cetak</button></div></div>
  <div class="text-center mb-3">${DB.logo?`<img class="lg" src="${DB.logo}" style="height:56px"><br>`:''}<b>${esc(k[0]||s.name.toUpperCase())}</b><br><small>${esc(k[1]||s.alamat)}<br>${esc(k[2]||('NPSN '+s.npsn+' · Tahun Anggaran '+thn()))}</small></div>
  ${extra||''}<div class="table-responsive"><table class="table table-sm table-bordered align-middle"><thead class="table-light"><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td class="${typeof c==='number'?'text-end':''}">${fmtN(1,c)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${head.length}" class="text-center text-muted py-3">Tidak ada data.</td></tr>`}</tbody>${foot?`<tfoot class="fw-bold table-light"><tr>${foot.map(c=>`<td class="${typeof c==='number'?'text-end':''}">${fmtN(1,c)}</td>`).join('')}</tr></tfoot>`:''}</table></div>
  <div class="row text-center mt-4"><div class="col-6">Kepala Sekolah<br><br><br><b>${esc(s.kepsek)}</b><br><small>NIP ${esc(s.nipk)}</small></div><div class="col-6">Bendahara<br><br><br><b>${esc(s.bend)}</b><br><small>NIP ${esc(s.nipb)}</small></div></div><p class="text-end small text-muted mt-3 mb-0">Dicetak: ${tgl(today())}</p></div>`};
 const txt=(t,h)=>{$('#view').innerHTML=`<div class="cx"><h5 class="fw-bold">${esc(t)}</h5>${h}</div>`};
 const dl=(name,data,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click()};
+const csvRep=()=>{const r=window._rep;if(!r)return;const c=v=>{v=String(v??'');if(/^@[sc]\d+$/.test(v))v='';return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ const L=[r.head,...r.rows,...(r.foot?[r.foot]:[])].map(x=>x.map(c).join(';'));
+ dl(r.title.replace(/[^\w]+/g,'-').toLowerCase()+'.csv','\ufeff'+L.join('\r\n'),'text/csv')};
 const modal=()=>bootstrap.Modal.getOrCreateInstance('#md');
 const opt=(o,v)=>o.map(x=>{const [a,b]=Array.isArray(x)?x:[x,x];return`<option value="${esc(a)}" ${a==v?'selected':''}>${esc(b)}</option>`}).join('');
 const norm=o=>o.map(x=>Array.isArray(x)?x:[x,x]);
@@ -183,6 +187,7 @@ function crud(name,filter,title){
 function ledger(via){let s=0;return[...DB.c.penerimaan.filter(p=>(p.via||'Bank')===via).map(p=>({d:p.tanggal,u:p.uraian,m:+p.jumlah,k:0})),...DB.trx.filter(t=>(t.via||'Tunai')===via).map(t=>({d:t.date,u:t.desc,m:0,k:t.amount}))].sort((a,b)=>a.d.localeCompare(b.d)).map(x=>{s+=x.m-x.k;return[tgl(x.d),x.u,x.m,x.k,s]})}
 const alerts=()=>{const a=[];DB.acts.forEach(x=>{const b=budget(x),p=b?realOf(x.id)/b*100:0;if(p>=DB.set.ambang)a.push(['danger',`${x.name}: realisasi ${pc(p)} dari pagu`])});
  const pj=DB.c.pajak.filter(p=>p.status==='Belum Disetor').length;if(DB.set.notifPajak&&pj)a.push(['warning',`${pj} pajak belum disetor`]);
+ SRC.forEach(sn=>{const b=sum(DB.acts.filter(x=>x.src===sn),budget),pn=sum(DB.c.penerimaan.filter(x=>x.sumber===sn),x=>+x.jumlah);if(b>pn)a.push(['danger',`Anggaran ${sn} melebihi penerimaan sebesar ${rp(b-pn)}`])});
  if(DB.rkas.status!=='Disahkan')a.push(['warning','RKAS belum disahkan (status: '+DB.rkas.status+')']);return a};
 
 /* ---------- tampilan ---------- */
@@ -206,6 +211,7 @@ dashboard(){
     <div class="table-responsive"><table class="table table-sm align-middle mb-0"><thead><tr><th>Tanggal</th><th>Kegiatan</th><th class="text-end">Anggaran</th><th>Status</th></tr></thead><tbody>
     ${rec.map(a=>{const s=status(a);return`<tr><td>${tgl(a.date)}</td><td>${esc(a.name)}</td><td class="text-end">${rp(budget(a))}</td><td><span class="badge text-bg-${s[1]}">${s[0]}</span></td></tr>`}).join('')||'<tr><td colspan="4" class="text-center text-muted py-3">Belum ada kegiatan.</td></tr>'}
     </tbody></table></div></div></div></div>
+  <div class="row g-3 mb-4"><div class="col-12"><div class="cx"><h6 class="fw-bold"><i class="bi bi-graph-up-arrow text-primary me-2"></i>Tren Realisasi Bulanan</h6><canvas id="c3" height="70"></canvas></div></div></div>
   <div class="row g-3">
    <div class="col-lg-4" id="sec-statistik"><div class="cx h-100"><h6 class="fw-bold">Anggaran per Sumber Dana</h6><canvas id="c2" height="170"></canvas></div></div>
    <div class="col-lg-4" id="sec-info"><div class="cx h-100"><h6 class="fw-bold"><i class="bi bi-megaphone-fill text-primary me-2"></i>Informasi Penting &amp; Notifikasi</h6>
@@ -219,17 +225,21 @@ dashboard(){
   chart&&chart.destroy();
   chart=new Chart($('#c1'),{type:'doughnut',data:{datasets:[{data:[re,Math.max(sisa,0)],backgroundColor:['#1a73e8','#dfe6f3'],borderWidth:0}]},options:{cutout:'72%',plugins:{tooltip:{callbacks:{label:c=>' '+rp(c.parsed)}}}}});
   new Chart($('#c2'),{type:'bar',data:{labels:SRC,datasets:[{data:src,backgroundColor:['#12a77a','#1a73e8','#8b5cf6','#f59e0b'],borderRadius:6}]},options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+rp(c.parsed.y)}}},scales:{y:{ticks:{callback:v=>v/1e6+' jt'}}}}});
+  const mo={};DB.trx.forEach(t=>{const m=t.date.slice(0,7);mo[m]=(mo[m]||0)+t.amount});
+  const mk=Object.keys(mo).sort();let cum=0;const cm=mk.map(m=>cum+=mo[m]);
+  const ml=mk.map(m=>new Date(m+'-01T00:00:00').toLocaleDateString('id-ID',{month:'short',year:'numeric'}));
+  new Chart($('#c3'),{data:{labels:ml,datasets:[{type:'bar',label:'Realisasi per bulan',data:mk.map(m=>mo[m]),backgroundColor:'#1a73e8',borderRadius:6},{type:'line',label:'Kumulatif',data:cm,borderColor:'#f59e0b',backgroundColor:'#f59e0b',tension:.3}]},options:{plugins:{tooltip:{callbacks:{label:c=>' '+c.dataset.label+': '+rp(c.parsed.y)}}},scales:{y:{ticks:{callback:v=>v/1e6+' jt'}}}}});
 },
 kegiatan(){
   $('#view').innerHTML=`<div class="cx"><div class="d-flex flex-wrap gap-2 justify-content-between mb-3"><h5 class="fw-bold mb-0">Kegiatan &amp; Anggaran</h5>
-   <div class="d-flex gap-2"><input class="form-control form-control-sm" id="q" placeholder="Cari kegiatan..."><button class="btn btn-secondary btn-sm text-nowrap" id="dup" title="Salin kegiatan dengan menu edit"><i class="bi bi-files"></i></button><button class="btn btn-primary btn-sm text-nowrap" id="add"><i class="bi bi-plus-lg"></i> Tambah</button></div></div>
+   <div class="d-flex gap-2"><input class="form-control form-control-sm" id="q" placeholder="Cari kegiatan..."><button class="btn btn-primary btn-sm text-nowrap" id="add"><i class="bi bi-plus-lg"></i> Tambah</button></div></div>
    <div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>Tanggal</th><th>Kegiatan</th><th>Program</th><th>Sumber Dana</th><th class="text-end">Vol × Harga</th><th class="text-end">Anggaran</th><th>Status</th><th></th></tr></thead><tbody id="tb"></tbody></table></div></div>`;
-  $('#dup').remove();
   const draw=()=>{const k=$('#q').value.toLowerCase();const r=DB.acts.filter(a=>(a.name+a.prog+a.src).toLowerCase().includes(k)).sort((a,b)=>b.date.localeCompare(a.date));
     $('#tb').innerHTML=r.map(a=>{const s=status(a);return`<tr><td>${tgl(a.date)}</td><td>${esc(a.name)}</td><td>${esc(a.prog)}</td><td>${esc(a.src)}</td><td class="text-end">${a.volume} ${esc(a.unit)} × ${rp(a.price)}</td><td class="text-end fw-semibold">${rp(budget(a))}</td><td><span class="badge text-bg-${s[1]}">${s[0]}</span></td>
     <td class="text-nowrap"><button class="btn btn-sm btn-outline-secondary" title="Duplikasi" data-c="${a.id}"><i class="bi bi-files"></i></button> <button class="btn btn-sm btn-outline-primary" data-e="${a.id}"><i class="bi bi-pencil"></i></button> <button class="btn btn-sm btn-outline-danger" data-d="${a.id}"><i class="bi bi-trash"></i></button></td></tr>`}).join('')||'<tr><td colspan="8" class="text-center text-muted py-4">Data tidak ditemukan.</td></tr>'};
-  draw();$('#q').oninput=draw;$('#add').onclick=()=>form();
+  draw();$('#q').oninput=draw;$('#add').onclick=()=>locked()?alert(MSGL):form();
   $('#tb').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(locked())return alert(MSGL);
     if(b.dataset.e)form(DB.acts.find(a=>a.id==b.dataset.e));
     if(b.dataset.c){const a=DB.acts.find(x=>x.id==b.dataset.c);DB.acts.push({...a,id:DB.nid.a++,name:a.name+' (salinan)'});audit('Duplikasi',a.name);save();draw()}
     if(b.dataset.d){const id=+b.dataset.d;if(DB.trx.some(t=>t.act===id))return alert('Kegiatan sudah memiliki realisasi dan tidak dapat dihapus.');
@@ -283,6 +293,8 @@ lapsisa(){rep('Laporan Sisa Anggaran',['Kegiatan','Anggaran','Realisasi','Sisa']
 lapgrup(it){const f=it.p==='prog'?'prog':'src',names=f==='prog'?DB.c.program.map(p=>p.nama):SRC;
   const r=names.map(x=>{const l=DB.acts.filter(a=>a[f]===x),b=sum(l,budget),re=sum(l,a=>realOf(a.id));return[x,l.length,b,re,b-re]});
   rep(it.label,[f==='prog'?'Program':'Sumber Dana','Jml Kegiatan','Anggaran','Realisasi','Sisa'],r,['Total',sum(r,x=>x[1]),sum(r,x=>x[2]),sum(r,x=>x[3]),sum(r,x=>x[4])])},
+lappagu(){const r=SRC.map(sn=>{const b=sum(DB.acts.filter(x=>x.src===sn),budget),pn=sum(DB.c.penerimaan.filter(x=>x.sumber===sn),x=>+x.jumlah),re=sum(DB.acts.filter(x=>x.src===sn),x=>realOf(x.id));return[sn,pn,b,pn-b,re,pn-re,pn-b<0?'Anggaran melebihi penerimaan':'Sesuai']});
+  rep('Laporan Pagu vs Penerimaan Dana',['Sumber Dana','Penerimaan','Anggaran','Sisa Pagu','Realisasi','Saldo Kas','Keterangan'],r,['Total',sum(r,x=>x[1]),sum(r,x=>x[2]),sum(r,x=>x[3]),sum(r,x=>x[4]),sum(r,x=>x[5]),''])},
 lapbos(){const l=DB.acts.filter(a=>/^BOS/.test(a.src));rep('Laporan Penggunaan Dana BOS',['Sumber Dana','Kegiatan','Anggaran','Realisasi'],l.map(a=>[a.src,a.name,budget(a),realOf(a.id)]),['Total','',sum(l,budget),sum(l,a=>realOf(a.id))])},
 bku(){let k=0;rep('Buku Kas Umum',['Tanggal','Uraian','Kegiatan','Pengeluaran','Kumulatif'],[...DB.trx].sort((a,b)=>a.date.localeCompare(b.date)).map(t=>{k+=t.amount;return[tgl(t.date),t.desc,actName(t.act),t.amount,k]}),['Total','','',sum(DB.trx,t=>t.amount),''])},
 buku(it){const L=ledger(it.p),sd=L.length?L[L.length-1][4]:0;rep(it.label,['Tanggal','Uraian','Penerimaan','Pengeluaran','Saldo'],L,['Saldo akhir','','','',sd])},
@@ -339,8 +351,8 @@ logo(){txt('Logo Sekolah',`<p>Unggah gambar PNG/JPG (maks. 200 KB). Logo tampil 
   $('#lx')&&($('#lx').onclick=()=>{DB.logo='';save();head();V.logo()})},
 kop(){const k=DB.set.kop;txt('Kop Surat',`<p>Kosongkan untuk memakai data sekolah otomatis.</p><form id="kf" style="max-width:560px">${['Baris 1 (nama instansi)','Baris 2 (alamat)','Baris 3 (NPSN / telepon)'].map((l,i)=>`<label class="form-label mt-2">${l}</label><input class="form-control" data-i="${i}" value="${esc(k[i])}">`).join('')}<button class="btn btn-primary mt-3">Simpan</button></form>`);
   $('#kf').onsubmit=e=>{e.preventDefault();document.querySelectorAll('#kf [data-i]').forEach(i=>k[i.dataset.i]=i.value.trim());audit('Ubah kop surat','');save();alert('Tersimpan. Lihat pada menu laporan.')}},
-setapp(){const S=DB.set;txt('Pengaturan Aplikasi',`<form id="af" style="max-width:480px"><label class="form-label">Nama aplikasi</label><input class="form-control mb-3" id="a1" required value="${esc(S.app)}"><div class="form-check form-switch mb-3"><input class="form-check-input" type="checkbox" id="a2" ${S.dark?'checked':''}><label class="form-check-label">Mode gelap</label></div><button class="btn btn-primary">Simpan</button></form>`);
-  $('#af').onsubmit=e=>{e.preventDefault();S.app=$('#a1').value.trim();S.dark=$('#a2').checked;save();head();alert('Tersimpan.')}},
+setapp(){const S=DB.set;txt('Pengaturan Aplikasi',`<form id="af" style="max-width:480px"><label class="form-label">Nama aplikasi</label><input class="form-control mb-3" id="a1" required value="${esc(S.app)}"><div class="form-check form-switch mb-3"><input class="form-check-input" type="checkbox" id="a2" ${S.dark?'checked':''}><label class="form-check-label">Mode gelap</label></div><div class="form-check form-switch mb-3"><input class="form-check-input" type="checkbox" id="a3" ${S.kunci?'checked':''}><label class="form-check-label">Kunci kegiatan setelah RKAS disahkan (perubahan lewat Revisi/Pergeseran)</label></div><button class="btn btn-primary">Simpan</button></form>`);
+  $('#af').onsubmit=e=>{e.preventDefault();S.app=$('#a1').value.trim();S.dark=$('#a2').checked;S.kunci=$('#a3').checked;save();head();alert('Tersimpan.')}},
 setnotif(){const S=DB.set;txt('Pengaturan Notifikasi',`<form id="nf" style="max-width:480px"><label class="form-label">Peringatan bila realisasi kegiatan mencapai (%)</label><input type="number" min="1" max="100" class="form-control mb-3" id="n1" value="${S.ambang}"><div class="form-check form-switch mb-3"><input class="form-check-input" type="checkbox" id="n2" ${S.notifPajak?'checked':''}><label class="form-check-label">Ingatkan pajak yang belum disetor</label></div><button class="btn btn-primary">Simpan</button></form>`);
   $('#nf').onsubmit=e=>{e.preventDefault();S.ambang=Math.min(100,Math.max(1,+$('#n1').value));S.notifPajak=$('#n2').checked;save();alert('Tersimpan. Notifikasi tampil di Dashboard.')}},
 backup(){txt('Backup Database','<p>Unduh seluruh data sebagai file JSON.</p><button class="btn btn-primary" id="bk"><i class="bi bi-download"></i> Unduh Backup</button>');$('#bk').onclick=()=>{audit('Backup','');save();dl('rkas-backup.json',JSON.stringify(DB),'application/json')}},
@@ -355,7 +367,7 @@ riwayat(){rep('Riwayat Login',['Waktu','Pengguna'],DB.c.login.map(l=>[l.t,l.u]))
 audit(){rep('Audit Log',['Waktu','Pengguna','Aksi','Keterangan'],DB.c.audit.map(a=>[a.t,a.u,a.a,a.d]))},
 panduan(){txt('Panduan Penggunaan','<ol><li>Lengkapi <b>Data Master</b> (program, rekening, sumber dana, vendor).</li><li>Susun anggaran di <b>Kegiatan Sekolah</b>.</li><li>Ajukan dan sahkan di <b>Pengesahan Anggaran</b>.</li><li>Catat pengeluaran di <b>Realisasi Anggaran</b>; revisi lewat <b>Revisi</b> atau <b>Pergeseran</b>.</li><li>Lihat <b>Pelaporan</b>, cetak, atau Export Excel.</li><li>Gunakan <b>Backup Database</b> secara berkala.</li></ol>')},
 faq(){txt('FAQ','<p><b>Di mana data disimpan?</b> Di browser perangkat ini (localStorage). Data tidak dibagikan antar perangkat; gunakan Backup/Restore.</p><p><b>Apakah terhubung ke ARKAS/Dapodik?</b> Tidak.</p><p><b>Apakah login aman?</b> Tidak. Ini demo statis tanpa server.</p><p class="mb-0"><b>Mengembalikan data awal?</b> Klik Reset Data Demo.</p>')},
-tentang(){txt('Tentang Aplikasi','<p class="mb-0">Aplikasi RKAS versi demo statis 2.0. Bukan aplikasi resmi pemerintah. Data contoh: SD Negeri 001 Maju Jaya, TA 2025.</p>')}
+tentang(){txt('Tentang Aplikasi','<p class="mb-0">Aplikasi RKAS versi demo statis 2.1. Bukan aplikasi resmi pemerintah. Data contoh: SD Negeri 001 Maju Jaya, TA 2025.</p>')}
 };
 Object.keys(CFG).forEach(k=>{if(!V[k])V[k]=()=>crud(k)});
 V.pengguna=()=>crud('user');
@@ -367,7 +379,7 @@ const M=[
 ['Penganggaran','bi-wallet2',[['Penyusunan Anggaran','anggaran','kegiatan'],['Rincian Belanja','rincian'],['Standar Harga Satuan','shs'],['Kode Rekening','rekening'],['Sumber Dana','sumber'],['Revisi Anggaran','revisi'],['Pergeseran Anggaran','pergeseran'],['Pengesahan Anggaran','pengesahan']]],
 ['Pelaksanaan','bi-cash-coin',[['Realisasi Anggaran','realisasi'],['Input Transaksi','transaksi','realisasi'],['Bukti Pengeluaran','bukti'],['Buku Kas Umum','bku'],['Buku Pembantu Kas','bpkas','buku',0,'Tunai'],['Buku Pembantu Bank','bpbank','buku',0,'Bank'],['Buku Pembantu Pajak','bppajak','lappajak'],['Pengelolaan Pembelian','pembelian'],['Pengelolaan Vendor','vendor'],['Laporan Kegiatan','lapkegiatan']]],
 ['Penatausahaan','bi-folder-check',[['Data Transaksi','datatrx','lapreal'],['Data Penerimaan','penerimaan'],['Data Pengeluaran','pengeluaran','lapreal'],['Pengelolaan Pajak','pajak'],['Kas Tunai','kastunai','buku',0,'Tunai'],['Kas Bank','kasbank','buku',0,'Bank'],['Rekonsiliasi','rekon'],['Pemeriksaan Dokumen','pemeriksaan']]],
-['Pelaporan','bi-file-earmark-text',[['Laporan RKAS','laprkas'],['Laporan RKA','laprka','laprkas'],['Laporan Realisasi Anggaran','lapreal'],['Laporan Sisa Anggaran','lapsisa'],['Laporan Per Kegiatan','lapperkegiatan','lapkegiatan'],['Laporan Per Program','lapprogram','lapgrup',0,'prog'],['Laporan Per Sumber Dana','lapsumber','lapgrup',0,'src'],['Laporan Buku Kas Umum','lapbku','bku'],['Laporan Pajak','lappajak'],['Laporan Tahunan','laptahunan'],['Laporan BOS','lapbos'],['Cetak PDF','cetak'],['Export Excel','excel']]],
+['Pelaporan','bi-file-earmark-text',[['Laporan RKAS','laprkas'],['Laporan RKA','laprka','laprkas'],['Laporan Realisasi Anggaran','lapreal'],['Laporan Sisa Anggaran','lapsisa'],['Laporan Per Kegiatan','lapperkegiatan','lapkegiatan'],['Laporan Per Program','lapprogram','lapgrup',0,'prog'],['Laporan Per Sumber Dana','lapsumber','lapgrup',0,'src'],['Laporan Buku Kas Umum','lapbku','bku'],['Laporan Pajak','lappajak'],['Laporan Tahunan','laptahunan'],['Laporan BOS','lapbos'],['Pagu vs Penerimaan','lappagu'],['Cetak PDF','cetak'],['Export Excel','excel']]],
 ['Data Master','bi-database',[['Data Sekolah','sekolah'],['Data Tahun Anggaran','tahun'],['Data Program','dprogram','program'],['Data Kegiatan','dkegiatan','kegiatan'],['Data Sub Kegiatan','dsub','subkegiatan'],['Data Rekening Belanja','drekening','rekening'],['Data Sumber Dana','dsumber','sumber'],['Data Standar Harga','dshs','shs'],['Data Vendor','dvendor','vendor'],['Data Pegawai','pegawai']]],
 ['Pengguna dan Hak Akses','bi-people',[['Data Pengguna','pengguna'],['Role dan Permission','roles'],['Administrator','r1','peran',0,'Administrator'],['Kepala Sekolah','r2','peran',0,'Kepala Sekolah'],['Bendahara','r3','peran',0,'Bendahara'],['Operator','r4','peran',0,'Operator'],['Tim Perencana','r5','peran',0,'Tim Perencana'],['Auditor','r6','peran',0,'Auditor'],['Riwayat Login','riwayat']]],
 ['Pengaturan','bi-gear-fill',[['Profil Sekolah','profil','sekolah'],['Pengaturan Aplikasi','setapp'],['Logo Sekolah','logo'],['Kop Surat','kop'],['Pengaturan Tahun Anggaran','settahun','tahun'],['Backup Database','backup'],['Restore Database','restore'],['Audit Log','audit'],['Pengaturan Notifikasi','setnotif']]],
